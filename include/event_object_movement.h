@@ -307,5 +307,8 @@ bool8 FollowablePlayerMovement_GoSpeed4(struct ObjectEvent *, struct Sprite *, u
 u8 GetObjectEventBerryTreeId(u8 objectEventId);
 void SetBerryTreeJustPicked(u8 mapId, u8 mapNumber, u8 mapGroup);
 bool8 IsBerryTreeSparkling(u8 localId, u8 mapNum, u8 mapGroup);
+void CreateNamingScreenGreenNormalBOverlay(u8 mainSpriteId);
+void LoadNamingScreenGreenNormalBPalette(void);
+void DestroyNamingScreenGreenNormalBOverlay(void);
 
 #endif // GUARD_EVENT_OBJECT_MOVEMENT_H

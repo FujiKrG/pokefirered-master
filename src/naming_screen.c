@@ -25,7 +25,8 @@
 #include "constants/songs.h"
 #include "constants/event_objects.h"
 
-enum {
+enum
+{
     INPUT_NONE,
     INPUT_DPAD_UP,
     INPUT_DPAD_DOWN,
@@ -41,7 +42,8 @@ enum {
 #define KBROW_COUNT 4
 #define KBCOL_COUNT 8
 
-enum {
+enum
+{
     GFXTAG_BACK_BUTTON,
     GFXTAG_OK_BUTTON,
     GFXTAG_PAGE_SWAP_FRAME,
@@ -57,7 +59,8 @@ enum {
     GFXTAG_RIVAL = 255,
 };
 
-enum {
+enum
+{
     PALTAG_MENU, // Also the PC icon
     PALTAG_PAGE_SWAP_UPPER,
     PALTAG_PAGE_SWAP_LOWER,
@@ -69,7 +72,8 @@ enum {
     PALTAG_RIVAL = 255,
 };
 
-enum {
+enum
+{
     WIN_KB_PAGE_1, // Which of these two windows is in front is cycled as the player swaps
     WIN_KB_PAGE_2, // Initially WIN_KB_PAGE_1 is in front, with WIN_KB_PAGE_2 on deck
     WIN_TEXT_ENTRY,
@@ -80,7 +84,8 @@ enum {
 
 // The constants for the pages are needlessly complicated because GF didn't keep the indexing order consistent
 // This set is used for sNamingScreen->currentPage. It uses the order that the pages are cycled in
-enum {
+enum
+{
     KBPAGE_SYMBOLS,
     KBPAGE_LETTERS_UPPER,
     KBPAGE_LETTERS_LOWER,
@@ -88,27 +93,31 @@ enum {
 };
 
 // This set is used for initializing a page's keyboard text and getting its number of columns
-enum {
+enum
+{
     KEYBOARD_LETTERS_LOWER,
     KEYBOARD_LETTERS_UPPER,
     KEYBOARD_SYMBOLS,
 };
 
 // This set is used for getting the gfx/pal tags of the page's swap button
-enum {
+enum
+{
     PAGE_SWAP_UPPER,
     PAGE_SWAP_OTHERS,
     PAGE_SWAP_LOWER,
 };
 
-enum {
+enum
+{
     KEY_ROLE_CHAR,
     KEY_ROLE_PAGE,
     KEY_ROLE_BACKSPACE,
     KEY_ROLE_OK,
 };
 
-enum {
+enum
+{
     BUTTON_PAGE,
     BUTTON_BACK,
     BUTTON_OK,
@@ -116,7 +125,8 @@ enum {
 };
 
 // states for Task_NamingScreen
-enum {
+enum
+{
     STATE_FADE_IN,
     STATE_WAIT_FADE_IN,
     STATE_HANDLE_INPUT,
@@ -148,9 +158,9 @@ struct NamingScreenTemplate
 
 struct NamingScreenData
 {
-    /*0x0*/    u8 tilemapBuffer1[0x800];
-    /*0x800*/  u8 tilemapBuffer2[0x800];
-    /*0x800*/  u8 tilemapBuffer3[0x800];
+    /*0x0*/ u8 tilemapBuffer1[0x800];
+    /*0x800*/ u8 tilemapBuffer2[0x800];
+    /*0x800*/ u8 tilemapBuffer3[0x800];
     /*0x1800*/ u8 textBuffer[0x10];
     /*0x1810*/ u8 tileBuffer[0x600];
     /*0x1E10*/ u8 state;
@@ -175,7 +185,7 @@ struct NamingScreenData
     /*0x1E3C*/ MainCallback returnCallback;
 };
 
-static EWRAM_DATA struct NamingScreenData * sNamingScreen = NULL;
+static EWRAM_DATA struct NamingScreenData *sNamingScreen = NULL;
 
 static void CB2_LoadNamingScreen(void);
 static void NamingScreen_Init(void);
@@ -291,87 +301,54 @@ static const u16 sPCIconOn_Gfx[] = INCBIN_U16("graphics/naming_screen/pc_icon_on
 static const u16 sRival_Gfx[] = INCBIN_U16("graphics/naming_screen/rival.4bpp");
 
 static const u8 *const sTransferredToPCMessages[] =
-{
-    gText_PkmnTransferredSomeonesPC,
-    gText_PkmnTransferredBillsPC,
-    gText_PkmnTransferredSomeonesPCBoxFull,
-    gText_PkmnTransferredBillsPCBoxFull
-};
+    {
+        gText_PkmnTransferredSomeonesPC,
+        gText_PkmnTransferredBillsPC,
+        gText_PkmnTransferredSomeonesPCBoxFull,
+        gText_PkmnTransferredBillsPCBoxFull};
 
 static const struct BgTemplate sBgTemplates[] =
-{
     {
-        .bg = 0,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 30,
-        .priority = 0,
-    },{
-        .bg = 1,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 29,
-        .priority = 1,
-    }, {
-        .bg = 2,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 28,
-        .priority = 2,
-    }, {
-        .bg = 3,
-        .charBaseIndex = 3,
-        .mapBaseIndex = 31,
-        .priority = 3,
-    }
-};
+        {
+            .bg = 0,
+            .charBaseIndex = 0,
+            .mapBaseIndex = 30,
+            .priority = 0,
+        },
+        {
+            .bg = 1,
+            .charBaseIndex = 2,
+            .mapBaseIndex = 29,
+            .priority = 1,
+        },
+        {
+            .bg = 2,
+            .charBaseIndex = 2,
+            .mapBaseIndex = 28,
+            .priority = 2,
+        },
+        {
+            .bg = 3,
+            .charBaseIndex = 3,
+            .mapBaseIndex = 31,
+            .priority = 3,
+        }};
 
 static const struct WindowTemplate sWindowTemplates[WIN_COUNT + 1] =
-{
-    [WIN_KB_PAGE_1] = {
-        .bg = 1,
-        .tilemapLeft = 3,
-        .tilemapTop = 10,
-        .width = 19,
-        .height = 8,
-        .paletteNum = 10,
-        .baseBlock = 0x0030
-    },
-    [WIN_KB_PAGE_2] = {
-        .bg = 2,
-        .tilemapLeft = 3,
-        .tilemapTop = 10,
-        .width = 19,
-        .height = 8,
-        .paletteNum = 10,
-        .baseBlock = 0x00c8
-    },
-    [WIN_TEXT_ENTRY] = {
-        .bg = 3,
-        .tilemapLeft = 8,
-        .tilemapTop = 6,
-        .width = 14,
-        .height = 2,
-        .paletteNum = 10,
-        .baseBlock = 0x0030
-    },
-    [WIN_TEXT_ENTRY_BOX] = {
-        .bg = 3,
-        .tilemapLeft = 9,
-        .tilemapTop = 4,
-        .width = 16,
-        .height = 2,
-        .paletteNum = 10,
-        .baseBlock = 0x004c
-    },
-    [WIN_BANNER] = {
-        .bg = 0,
-        .tilemapLeft = 0,
-        .tilemapTop = 0,
-        .width = 30,
-        .height = 2,
-        .paletteNum = 11,
-        .baseBlock = 0x006c
-    },
-    DUMMY_WIN_TEMPLATE
-};
+    {
+        [WIN_KB_PAGE_1] = {
+            .bg = 1,
+            .tilemapLeft = 3,
+            .tilemapTop = 10,
+            .width = 19,
+            .height = 8,
+            .paletteNum = 10,
+            .baseBlock = 0x0030},
+        [WIN_KB_PAGE_2] = {.bg = 2, .tilemapLeft = 3, .tilemapTop = 10, .width = 19, .height = 8, .paletteNum = 10, .baseBlock = 0x00c8},
+        [WIN_TEXT_ENTRY] = {.bg = 3, .tilemapLeft = 8, .tilemapTop = 6, .width = 14, .height = 2, .paletteNum = 10, .baseBlock = 0x0030},
+        [WIN_TEXT_ENTRY_BOX] = {.bg = 3, .tilemapLeft = 9, .tilemapTop = 4, .width = 16, .height = 2, .paletteNum = 10, .baseBlock = 0x004c},
+        [WIN_BANNER] = {.bg = 0, .tilemapLeft = 0, .tilemapTop = 0, .width = 30, .height = 2, .paletteNum = 11, .baseBlock = 0x006c},
+        DUMMY_WIN_TEMPLATE};
 
 // This handles what characters get inserted when a key is pressed
 // The keys shown on the keyboard are handled separately by sNamingScreenKeyboardText
@@ -393,20 +370,17 @@ static const u8 sKeyboardChars[KBPAGE_COUNT][KBROW_COUNT][KBCOL_COUNT] = {
         __("56789"),
         __("!?♂♀/-"),
         __("…“”‘'"),
-    }
-};
+    }};
 
 static const u8 sPageColumnCounts[] = {
     [KEYBOARD_LETTERS_LOWER] = KBCOL_COUNT,
     [KEYBOARD_LETTERS_UPPER] = KBCOL_COUNT,
-    [KEYBOARD_SYMBOLS]       = 6
-};
+    [KEYBOARD_SYMBOLS] = 6};
 
 static const u8 sPageColumnXPos[KBPAGE_COUNT][KBCOL_COUNT] = {
     [KEYBOARD_LETTERS_LOWER] = {0, 12, 24, 56, 68, 80, 92, 123},
     [KEYBOARD_LETTERS_UPPER] = {0, 12, 24, 56, 68, 80, 92, 123},
-    [KEYBOARD_SYMBOLS]       = {0, 22, 44, 66, 88, 110}
-};
+    [KEYBOARD_SYMBOLS] = {0, 22, 44, 66, 88, 110}};
 
 void DoNamingScreen(u8 templateNum, u8 *destBuffer, u16 monSpecies, u16 monGender, u32 monPersonality, MainCallback returnCallback)
 {
@@ -597,25 +571,22 @@ static void Task_NamingScreen(u8 taskId)
 
 // Which gfx/pal to load for the swap page button
 static const u8 sPageToNextGfxId[KBPAGE_COUNT] =
-{
-    [KBPAGE_SYMBOLS]       = PAGE_SWAP_UPPER,
-    [KBPAGE_LETTERS_UPPER] = PAGE_SWAP_LOWER,
-    [KBPAGE_LETTERS_LOWER] = PAGE_SWAP_OTHERS
-};
+    {
+        [KBPAGE_SYMBOLS] = PAGE_SWAP_UPPER,
+        [KBPAGE_LETTERS_UPPER] = PAGE_SWAP_LOWER,
+        [KBPAGE_LETTERS_LOWER] = PAGE_SWAP_OTHERS};
 
 static const u8 sPageToNextKeyboardId[KBPAGE_COUNT] =
-{
-    [KBPAGE_SYMBOLS]       = KEYBOARD_LETTERS_UPPER,
-    [KBPAGE_LETTERS_UPPER] = KEYBOARD_LETTERS_LOWER,
-    [KBPAGE_LETTERS_LOWER] = KEYBOARD_SYMBOLS
-};
+    {
+        [KBPAGE_SYMBOLS] = KEYBOARD_LETTERS_UPPER,
+        [KBPAGE_LETTERS_UPPER] = KEYBOARD_LETTERS_LOWER,
+        [KBPAGE_LETTERS_LOWER] = KEYBOARD_SYMBOLS};
 
 static const u8 sPageToKeyboardId[KBPAGE_COUNT] =
-{
-    [KBPAGE_SYMBOLS]       = KEYBOARD_SYMBOLS,
-    [KBPAGE_LETTERS_UPPER] = KEYBOARD_LETTERS_UPPER,
-    [KBPAGE_LETTERS_LOWER] = KEYBOARD_LETTERS_LOWER
-};
+    {
+        [KBPAGE_SYMBOLS] = KEYBOARD_SYMBOLS,
+        [KBPAGE_LETTERS_UPPER] = KEYBOARD_LETTERS_UPPER,
+        [KBPAGE_LETTERS_LOWER] = KEYBOARD_LETTERS_LOWER};
 
 static u8 PageToNextGfxId(u8 page)
 {
@@ -685,8 +656,7 @@ static bool8 MainState_PressedOKButton(void)
     SetInputState(INPUT_STATE_DISABLED);
     SetCursorFlashing(FALSE);
     TryStartButtonFlash(BUTTON_COUNT, FALSE, TRUE);
-    if (sNamingScreen->templateNum == NAMING_SCREEN_CAUGHT_MON
-        && CalculatePlayerPartyCount() >= PARTY_SIZE)
+    if (sNamingScreen->templateNum == NAMING_SCREEN_CAUGHT_MON && CalculatePlayerPartyCount() >= PARTY_SIZE)
     {
         DisplaySentToPCMessage();
         sNamingScreen->state = STATE_WAIT_SENT_TO_PC_MESSAGE;
@@ -695,7 +665,7 @@ static bool8 MainState_PressedOKButton(void)
     else
     {
         sNamingScreen->state = STATE_FADE_OUT;
-        return TRUE;  //Exit the naming screen
+        return TRUE; // Exit the naming screen
     }
 }
 
@@ -711,7 +681,10 @@ static bool8 MainState_Exit(void)
     if (!gPaletteFade.active)
     {
         if (sNamingScreen->templateNum == NAMING_SCREEN_PLAYER)
+        {
             SeedRngAndSetTrainerId();
+            DestroyNamingScreenGreenNormalBOverlay();
+        }
         SetMainCallback2(sNamingScreen->returnCallback);
         DestroyTask(FindTaskIdByFunc(Task_NamingScreen));
         FreeAllWindowBuffers();
@@ -811,12 +784,11 @@ static bool8 MainState_WaitPageSwap(void)
 #define tFrameCount data[1]
 
 static bool8 (*const sPageSwapAnimStateFuncs[])(struct Task *task) =
-{
-    PageSwapAnimState_Init,
-    PageSwapAnimState_1,
-    PageSwapAnimState_2,
-    PageSwapAnimState_Done
-};
+    {
+        PageSwapAnimState_Init,
+        PageSwapAnimState_1,
+        PageSwapAnimState_2,
+        PageSwapAnimState_Done};
 
 static void StartPageSwapAnim(void)
 {
@@ -849,10 +821,9 @@ static bool8 PageSwapAnimState_Init(struct Task *task)
 static bool8 PageSwapAnimState_1(struct Task *task)
 {
     u16 *const vOffsets[] =
-    {
-        &sNamingScreen->bg2vOffset,
-        &sNamingScreen->bg1vOffset
-    };
+        {
+            &sNamingScreen->bg2vOffset,
+            &sNamingScreen->bg1vOffset};
 
     task->tFrameCount += 4;
     *vOffsets[sNamingScreen->bgToReveal] = Sin(task->tFrameCount, 40);
@@ -869,10 +840,9 @@ static bool8 PageSwapAnimState_1(struct Task *task)
 static bool8 PageSwapAnimState_2(struct Task *task)
 {
     u16 *const vOffsets[] =
-    {
-        &sNamingScreen->bg2vOffset,
-        &sNamingScreen->bg1vOffset
-    };
+        {
+            &sNamingScreen->bg2vOffset,
+            &sNamingScreen->bg1vOffset};
 
     task->tFrameCount += 4;
     *vOffsets[sNamingScreen->bgToReveal] = Sin(task->tFrameCount, 40);
@@ -899,13 +869,13 @@ static bool8 PageSwapAnimState_Done(struct Task *task)
 // Cursor blink
 //--------------------------------------------------
 
-#define tButtonId     data[0]
+#define tButtonId data[0]
 #define tKeepFlashing data[1]
-#define tAllowFlash   data[2]
-#define tColor        data[3]
-#define tColorIncr    data[4]
-#define tColorDelay   data[5]
-#define tColorDelta   data[6]
+#define tAllowFlash data[2]
+#define tColor data[3]
+#define tColorIncr data[4]
+#define tColorDelay data[5]
+#define tColorDelta data[6]
 
 static void CreateButtonFlashTask(void)
 {
@@ -978,11 +948,11 @@ static void Task_UpdateButtonFlash(u8 taskId)
 static u16 GetButtonPalOffset(u8 button)
 {
     const u16 palOffsets[BUTTON_COUNT + 1] =
-    {
-        [BUTTON_PAGE]  = OBJ_PLTT_ID(IndexOfSpritePaletteTag(PALTAG_PAGE_SWAP)) + 14,
-        [BUTTON_BACK]  = OBJ_PLTT_ID(IndexOfSpritePaletteTag(PALTAG_BACK_BUTTON)) + 14,
-        [BUTTON_OK]    = OBJ_PLTT_ID(IndexOfSpritePaletteTag(PALTAG_OK_BUTTON)) + 14,
-        [BUTTON_COUNT] = OBJ_PLTT_ID(IndexOfSpritePaletteTag(PALTAG_OK_BUTTON)) + 1,
+        {
+            [BUTTON_PAGE] = OBJ_PLTT_ID(IndexOfSpritePaletteTag(PALTAG_PAGE_SWAP)) + 14,
+            [BUTTON_BACK] = OBJ_PLTT_ID(IndexOfSpritePaletteTag(PALTAG_BACK_BUTTON)) + 14,
+            [BUTTON_OK] = OBJ_PLTT_ID(IndexOfSpritePaletteTag(PALTAG_OK_BUTTON)) + 14,
+            [BUTTON_COUNT] = OBJ_PLTT_ID(IndexOfSpritePaletteTag(PALTAG_OK_BUTTON)) + 1,
     };
 
     return palOffsets[button];
@@ -1018,14 +988,14 @@ static void StartButtonFlash(struct Task *task, u8 button, u8 keepFlashing)
 //--------------------------------------------------
 
 // Sprite data for the the cursor
-#define sX          data[0]
-#define sY          data[1]
-#define sPrevX      data[2]
-#define sPrevY      data[3]
-#define sInvisible  data[4] & 0x00FF
-#define sFlashing   data[4] & 0xFF00
-#define sColor      data[5]
-#define sColorIncr  data[6]
+#define sX data[0]
+#define sY data[1]
+#define sPrevX data[2]
+#define sPrevY data[3]
+#define sInvisible data[4] & 0x00FF
+#define sFlashing data[4] & 0xFF00
+#define sColor data[5]
+#define sColorIncr data[6]
 #define sColorDelay data[7]
 
 static void SpriteCB_Cursor(struct Sprite *sprite)
@@ -1038,10 +1008,7 @@ static void SpriteCB_Cursor(struct Sprite *sprite)
     if (sprite->sX == GetCurrentPageColumnCount())
         sprite->invisible = TRUE;
 
-    if (sprite->invisible
-        || !(sprite->sFlashing)
-        || sprite->sX != sprite->sPrevX
-        || sprite->sY != sprite->sPrevY)
+    if (sprite->invisible || !(sprite->sFlashing) || sprite->sX != sprite->sPrevX || sprite->sY != sprite->sPrevY)
     {
         sprite->sColor = 0;
         sprite->sColorIncr = 2;
@@ -1067,7 +1034,7 @@ static void SpriteCB_Cursor(struct Sprite *sprite)
     }
 }
 
-#define sDelay  data[0]
+#define sDelay data[0]
 #define sXPosId data[1]
 
 static void SpriteCB_InputArrow(struct Sprite *sprite)
@@ -1085,9 +1052,9 @@ static void SpriteCB_InputArrow(struct Sprite *sprite)
 #undef sDelay
 #undef sXPosId
 
-#define sId     data[0] // set in CreateTextEntrySprites
+#define sId data[0] // set in CreateTextEntrySprites
 #define sYPosId data[1]
-#define sDelay  data[2]
+#define sDelay data[2]
 
 static void SpriteCB_Underscore(struct Sprite *sprite)
 {
@@ -1218,9 +1185,9 @@ static u8 GetCurrentPageColumnCount(void)
 #undef sColorIncr
 #undef sColorDelay
 
-#define sState          data[0]
-#define sPage           data[1]
-#define sTextSpriteId   data[6]
+#define sState data[0]
+#define sPage data[1]
+#define sTextSpriteId data[6]
 #define sButtonSpriteId data[7]
 
 static void CreatePageSwapButtonSprites(void)
@@ -1254,12 +1221,11 @@ static void StartPageSwapButtonAnim(void)
 }
 
 static bool8 (*const sPageSwapSpriteFuncs[])(struct Sprite *sprite) =
-{
-    PageSwapSprite_Init,
-    PageSwapSprite_Idle,
-    PageSwapSprite_SlideOff,
-    PageSwapSprite_SlideOn
-};
+    {
+        PageSwapSprite_Init,
+        PageSwapSprite_Idle,
+        PageSwapSprite_SlideOff,
+        PageSwapSprite_SlideOn};
 
 static void SpriteCB_PageSwap(struct Sprite *sprite)
 {
@@ -1311,16 +1277,14 @@ static bool8 PageSwapSprite_SlideOn(struct Sprite *sprite)
 }
 
 static const u16 sPageSwapPalTags[] = {
-    [PAGE_SWAP_UPPER]  = PALTAG_PAGE_SWAP_UPPER,
+    [PAGE_SWAP_UPPER] = PALTAG_PAGE_SWAP_UPPER,
     [PAGE_SWAP_OTHERS] = PALTAG_PAGE_SWAP_OTHERS,
-    [PAGE_SWAP_LOWER]  = PALTAG_PAGE_SWAP_LOWER
-};
+    [PAGE_SWAP_LOWER] = PALTAG_PAGE_SWAP_LOWER};
 
 static const u16 sPageSwapGfxTags[] = {
-    [PAGE_SWAP_UPPER]  = GFXTAG_PAGE_SWAP_UPPER,
+    [PAGE_SWAP_UPPER] = GFXTAG_PAGE_SWAP_UPPER,
     [PAGE_SWAP_OTHERS] = GFXTAG_PAGE_SWAP_OTHERS,
-    [PAGE_SWAP_LOWER]  = GFXTAG_PAGE_SWAP_LOWER
-};
+    [PAGE_SWAP_LOWER] = GFXTAG_PAGE_SWAP_LOWER};
 
 static void SetPageSwapButtonGfx(u8 page, struct Sprite *text, struct Sprite *button)
 {
@@ -1370,13 +1334,12 @@ static void CreateTextEntrySprites(void)
 //--------------------------------------------------
 
 static void (*const sIconFunctions[])(void) =
-{
-    NamingScreen_NoIcon,
-    NamingScreen_CreatePlayerIcon,
-    NamingScreen_CreatePCIcon,
-    NamingScreen_CreateMonIcon,
-    NamingScreen_CreateRivalIcon
-};
+    {
+        NamingScreen_NoIcon,
+        NamingScreen_CreatePlayerIcon,
+        NamingScreen_CreatePCIcon,
+        NamingScreen_CreateMonIcon,
+        NamingScreen_CreateRivalIcon};
 
 static void CreateInputTargetIcon(void)
 {
@@ -1385,7 +1348,6 @@ static void CreateInputTargetIcon(void)
 
 static void NamingScreen_NoIcon(void)
 {
-
 }
 
 static void NamingScreen_CreatePlayerIcon(void)
@@ -1395,8 +1357,16 @@ static void NamingScreen_CreatePlayerIcon(void)
 
     rivalGfxId = GetRivalAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, sNamingScreen->monSpecies);
     spriteId = CreateObjectGraphicsSprite(rivalGfxId, SpriteCallbackDummy, 56, 37, 0);
+    if (spriteId == MAX_SPRITES)
+        return;
     gSprites[spriteId].oam.priority = 3;
     StartSpriteAnim(&gSprites[spriteId], ANIM_STD_GO_SOUTH);
+
+    if (sNamingScreen->monSpecies == FEMALE)
+    {
+        LoadNamingScreenGreenNormalBPalette();
+        CreateNamingScreenGreenNormalBOverlay(spriteId);
+    }
 }
 
 static void NamingScreen_CreatePCIcon(void)
@@ -1416,29 +1386,25 @@ static void NamingScreen_CreateMonIcon(void)
 }
 
 static const union AnimCmd sAnim_Rival[] =
-{
-    ANIMCMD_FRAME( 0, 10),
-    ANIMCMD_FRAME(24, 10),
-    ANIMCMD_FRAME( 0, 10),
-    ANIMCMD_FRAME(32, 10),
-    ANIMCMD_JUMP(0)
-};
+    {
+        ANIMCMD_FRAME(0, 10),
+        ANIMCMD_FRAME(24, 10),
+        ANIMCMD_FRAME(0, 10),
+        ANIMCMD_FRAME(32, 10),
+        ANIMCMD_JUMP(0)};
 
 static const union AnimCmd *const sAnims_Rival[] =
-{
-    sAnim_Rival
-};
+    {
+        sAnim_Rival};
 
 static void NamingScreen_CreateRivalIcon(void)
 {
     const struct SpriteSheet sheet = {
-        sRival_Gfx, 0x900, GFXTAG_RIVAL
-    };
+        sRival_Gfx, 0x900, GFXTAG_RIVAL};
     const struct SpritePalette palette = {
-        gNamingScreenRival_Pal, PALTAG_RIVAL
-    };
+        gNamingScreenRival_Pal, PALTAG_RIVAL};
     struct SpriteTemplate template;
-    const struct SubspriteTable * tables_p;
+    const struct SubspriteTable *tables_p;
     u8 spriteId;
 
     CopyObjectGraphicsInfoToSpriteTemplate(OBJ_EVENT_GFX_RED_NORMAL, SpriteCallbackDummy, &template, &tables_p);
@@ -1453,11 +1419,11 @@ static void NamingScreen_CreateRivalIcon(void)
 }
 
 static bool8 (*const sKeyboardKeyHandlers[])(u8) =
-{
-    [KEY_ROLE_CHAR]      = KeyboardKeyHandler_Character,
-    [KEY_ROLE_PAGE]      = KeyboardKeyHandler_Page,
-    [KEY_ROLE_BACKSPACE] = KeyboardKeyHandler_Backspace,
-    [KEY_ROLE_OK]        = KeyboardKeyHandler_OK,
+    {
+        [KEY_ROLE_CHAR] = KeyboardKeyHandler_Character,
+        [KEY_ROLE_PAGE] = KeyboardKeyHandler_Page,
+        [KEY_ROLE_BACKSPACE] = KeyboardKeyHandler_Backspace,
+        [KEY_ROLE_OK] = KeyboardKeyHandler_OK,
 };
 
 static bool8 HandleKeyboardEvent(void)
@@ -1563,9 +1529,9 @@ static bool8 SwapKeyboardPage(void)
 #define tButtonId data[2]
 
 static void (*const sInputFuncs[])(struct Task *) =
-{
-    [INPUT_STATE_DISABLED] = Input_Disabled,
-    [INPUT_STATE_ENABLED]  = Input_Enabled,
+    {
+        [INPUT_STATE_DISABLED] = Input_Disabled,
+        [INPUT_STATE_ENABLED] = Input_Enabled,
 };
 
 static void CreateInputHandlerTask(void)
@@ -1616,20 +1582,18 @@ static void Input_Enabled(struct Task *task)
 static void HandleDpadMovement(struct Task *task)
 {
     const s16 sDpadDeltaX[] = {
-        [INPUT_NONE]       = 0,
-        [INPUT_DPAD_UP]    = 0,
-        [INPUT_DPAD_DOWN]  = 0,
-        [INPUT_DPAD_LEFT]  = -1,
-        [INPUT_DPAD_RIGHT] = 1
-    };
+        [INPUT_NONE] = 0,
+        [INPUT_DPAD_UP] = 0,
+        [INPUT_DPAD_DOWN] = 0,
+        [INPUT_DPAD_LEFT] = -1,
+        [INPUT_DPAD_RIGHT] = 1};
 
     const s16 sDpadDeltaY[] = {
-        [INPUT_NONE]       = 0,
-        [INPUT_DPAD_UP]    = -1,
-        [INPUT_DPAD_DOWN]  = 1,
-        [INPUT_DPAD_LEFT]  = 0,
-        [INPUT_DPAD_RIGHT] = 0
-    };
+        [INPUT_NONE] = 0,
+        [INPUT_DPAD_UP] = -1,
+        [INPUT_DPAD_DOWN] = 1,
+        [INPUT_DPAD_LEFT] = 0,
+        [INPUT_DPAD_RIGHT] = 0};
 
     const s16 sKeyRowToButtonRow[KBROW_COUNT] = {0, 1, 1, 2};
     const s16 sButtonRowToKeyRow[BUTTON_COUNT] = {0, 0, 3};
@@ -1655,7 +1619,7 @@ static void HandleDpadMovement(struct Task *task)
     cursorX += sDpadDeltaX[input];
     cursorY += sDpadDeltaY[input];
 
-    //Wrap cursor position in the X direction
+    // Wrap cursor position in the X direction
     if (cursorX < 0)
         cursorX = GetCurrentPageColumnCount();
     if (cursorX > GetCurrentPageColumnCount())
@@ -1731,13 +1695,12 @@ static void DrawMonTextEntryBox(void)
 }
 
 static void (*const sDrawTextEntryBoxFuncs[])(void) =
-{
-    [NAMING_SCREEN_PLAYER]     = DrawNormalTextEntryBox,
-    [NAMING_SCREEN_BOX]        = DrawNormalTextEntryBox,
-    [NAMING_SCREEN_CAUGHT_MON] = DrawMonTextEntryBox,
-    [NAMING_SCREEN_NICKNAME]   = DrawMonTextEntryBox,
-    [NAMING_SCREEN_RIVAL]      = DrawNormalTextEntryBox
-};
+    {
+        [NAMING_SCREEN_PLAYER] = DrawNormalTextEntryBox,
+        [NAMING_SCREEN_BOX] = DrawNormalTextEntryBox,
+        [NAMING_SCREEN_CAUGHT_MON] = DrawMonTextEntryBox,
+        [NAMING_SCREEN_NICKNAME] = DrawMonTextEntryBox,
+        [NAMING_SCREEN_RIVAL] = DrawNormalTextEntryBox};
 
 static void DrawTextEntryBox(void)
 {
@@ -1745,9 +1708,9 @@ static void DrawTextEntryBox(void)
 }
 
 static void (*const sDrawGenderIconFuncs[])(void) =
-{
-    [FALSE] = DummyGenderIcon,
-    [TRUE]  = DrawGenderIcon,
+    {
+        [FALSE] = DummyGenderIcon,
+        [TRUE] = DrawGenderIcon,
 };
 
 static void TryDrawGenderIcon(void)
@@ -1757,13 +1720,11 @@ static void TryDrawGenderIcon(void)
 
 static void DummyGenderIcon(void)
 {
-
 }
 
 static const u8 sGenderColors[2][3] = {
-    [MALE]   = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_BLUE, TEXT_COLOR_BLUE},
-    [FEMALE] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_RED, TEXT_COLOR_RED}
-};
+    [MALE] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_BLUE, TEXT_COLOR_BLUE},
+    [FEMALE] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_RED, TEXT_COLOR_RED}};
 
 static void DrawGenderIcon(void)
 {
@@ -1923,32 +1884,27 @@ static void DrawTextEntry(void)
     PutWindowTilemap(sNamingScreen->windows[WIN_TEXT_ENTRY]);
 }
 
-struct TextColor   // Needed because of alignment
+struct TextColor // Needed because of alignment
 {
     u8 colors[3][4];
 };
 
 static const struct TextColor sTextColorStruct = {
-    {
-        {TEXT_DYNAMIC_COLOR_4, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY},
-        {TEXT_DYNAMIC_COLOR_5, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY},
-        {TEXT_DYNAMIC_COLOR_6, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY}
-    }
-};
+    {{TEXT_DYNAMIC_COLOR_4, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY},
+     {TEXT_DYNAMIC_COLOR_5, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY},
+     {TEXT_DYNAMIC_COLOR_6, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY}}};
 
 static const u8 sFillValues[KBPAGE_COUNT] =
-{
-    [KEYBOARD_LETTERS_LOWER] = PIXEL_FILL(14),
-    [KEYBOARD_LETTERS_UPPER] = PIXEL_FILL(13),
-    [KEYBOARD_SYMBOLS]       = PIXEL_FILL(15)
-};
+    {
+        [KEYBOARD_LETTERS_LOWER] = PIXEL_FILL(14),
+        [KEYBOARD_LETTERS_UPPER] = PIXEL_FILL(13),
+        [KEYBOARD_SYMBOLS] = PIXEL_FILL(15)};
 
 static const u8 *const sKeyboardTextColors[KBPAGE_COUNT] =
-{
-    [KEYBOARD_LETTERS_LOWER] = sTextColorStruct.colors[1],
-    [KEYBOARD_LETTERS_UPPER] = sTextColorStruct.colors[0],
-    [KEYBOARD_SYMBOLS]       = sTextColorStruct.colors[2]
-};
+    {
+        [KEYBOARD_LETTERS_LOWER] = sTextColorStruct.colors[1],
+        [KEYBOARD_LETTERS_UPPER] = sTextColorStruct.colors[0],
+        [KEYBOARD_SYMBOLS] = sTextColorStruct.colors[2]};
 
 static void PrintKeyboardKeys(u8 window, u8 page)
 {
@@ -1963,10 +1919,9 @@ static void PrintKeyboardKeys(u8 window, u8 page)
 }
 
 static const u32 *const sNextKeyboardPageTilemaps[] = {
-    [KBPAGE_SYMBOLS]       = gNamingScreenKeyboardUpper_Tilemap,
+    [KBPAGE_SYMBOLS] = gNamingScreenKeyboardUpper_Tilemap,
     [KBPAGE_LETTERS_UPPER] = gNamingScreenKeyboardLower_Tilemap,
-    [KBPAGE_LETTERS_LOWER] = gNamingScreenKeyboardSymbols_Tilemap
-};
+    [KBPAGE_LETTERS_LOWER] = gNamingScreenKeyboardSymbols_Tilemap};
 
 static void DrawKeyboardPageOnDeck(void)
 {
@@ -1996,7 +1951,7 @@ static void DrawKeyboardPageOnDeck(void)
 
 static void PrintControls(void)
 {
-    const u8 color[3] = { TEXT_DYNAMIC_COLOR_6, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY };
+    const u8 color[3] = {TEXT_DYNAMIC_COLOR_6, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY};
     int strwidth = GetStringWidth(FONT_SMALL, gText_MoveOkBack, 0);
 
     FillWindowPixelBuffer(sNamingScreen->windows[WIN_BANNER], PIXEL_FILL(15));
@@ -2099,12 +2054,12 @@ static const struct NamingScreenTemplate sRivalNamingScreenTemplate = {
 };
 
 static const struct NamingScreenTemplate *const sNamingScreenTemplates[] =
-{
-    [NAMING_SCREEN_PLAYER]     = &sPlayerNamingScreenTemplate,
-    [NAMING_SCREEN_BOX]        = &sPcBoxNamingScreenTemplate,
-    [NAMING_SCREEN_CAUGHT_MON] = &sMonNamingScreenTemplate,
-    [NAMING_SCREEN_NICKNAME]   = &sMonNamingScreenTemplate,
-    [NAMING_SCREEN_RIVAL]      = &sRivalNamingScreenTemplate,
+    {
+        [NAMING_SCREEN_PLAYER] = &sPlayerNamingScreenTemplate,
+        [NAMING_SCREEN_BOX] = &sPcBoxNamingScreenTemplate,
+        [NAMING_SCREEN_CAUGHT_MON] = &sMonNamingScreenTemplate,
+        [NAMING_SCREEN_NICKNAME] = &sMonNamingScreenTemplate,
+        [NAMING_SCREEN_RIVAL] = &sRivalNamingScreenTemplate,
 };
 
 static const struct OamData sOam_8x8 = {
@@ -2147,171 +2102,140 @@ static const struct OamData sOam_32x16 = {
 };
 
 static const struct Subsprite sSubsprites_PageSwapFrame[] = {
-    {
-        .x = -20,
-        .y = -16,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 0,
-        .priority = 1
-    }, {
-        .x =  12,
-        .y = -16,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 4,
-        .priority = 1
-    }, {
-        .x = -20,
-        .y = -8,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 5,
-        .priority = 1
-    }, {
-        .x =  12,
-        .y = -8,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 9,
-        .priority = 1
-    }, {
-        .x = -20,
-        .y =  0,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 10,
-        .priority = 1
-    }, {
-        .x =  12,
-        .y =  0,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 14,
-        .priority = 1
-    }, {
-        .x = -20,
-        .y =  8,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 15,
-        .priority = 1
-    }, {
-        .x =  12,
-        .y =  8,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 19,
-        .priority = 1
-    }
-};
+    {.x = -20,
+     .y = -16,
+     .shape = SPRITE_SHAPE(32x8),
+     .size = SPRITE_SIZE(32x8),
+     .tileOffset = 0,
+     .priority = 1},
+    {.x = 12,
+     .y = -16,
+     .shape = SPRITE_SHAPE(8x8),
+     .size = SPRITE_SIZE(8x8),
+     .tileOffset = 4,
+     .priority = 1},
+    {.x = -20,
+     .y = -8,
+     .shape = SPRITE_SHAPE(32x8),
+     .size = SPRITE_SIZE(32x8),
+     .tileOffset = 5,
+     .priority = 1},
+    {.x = 12,
+     .y = -8,
+     .shape = SPRITE_SHAPE(8x8),
+     .size = SPRITE_SIZE(8x8),
+     .tileOffset = 9,
+     .priority = 1},
+    {.x = -20,
+     .y = 0,
+     .shape = SPRITE_SHAPE(32x8),
+     .size = SPRITE_SIZE(32x8),
+     .tileOffset = 10,
+     .priority = 1},
+    {.x = 12,
+     .y = 0,
+     .shape = SPRITE_SHAPE(8x8),
+     .size = SPRITE_SIZE(8x8),
+     .tileOffset = 14,
+     .priority = 1},
+    {.x = -20,
+     .y = 8,
+     .shape = SPRITE_SHAPE(32x8),
+     .size = SPRITE_SIZE(32x8),
+     .tileOffset = 15,
+     .priority = 1},
+    {.x = 12,
+     .y = 8,
+     .shape = SPRITE_SHAPE(8x8),
+     .size = SPRITE_SIZE(8x8),
+     .tileOffset = 19,
+     .priority = 1}};
 
 static const struct Subsprite sSubsprites_PageSwapText[] = {
-    {
-        .x = -12,
-        .y = -4,
-        .shape = SPRITE_SHAPE(16x8),
-        .size = SPRITE_SIZE(16x8),
-        .tileOffset = 0,
-        .priority = 1
-    }, {
-        .x =   4,
-        .y = -4,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 2,
-        .priority = 1
-    }
-};
+    {.x = -12,
+     .y = -4,
+     .shape = SPRITE_SHAPE(16x8),
+     .size = SPRITE_SIZE(16x8),
+     .tileOffset = 0,
+     .priority = 1},
+    {.x = 4,
+     .y = -4,
+     .shape = SPRITE_SHAPE(8x8),
+     .size = SPRITE_SIZE(8x8),
+     .tileOffset = 2,
+     .priority = 1}};
 
 static const struct Subsprite sSubsprites_Button[] = {
-    {
-        .x = -20,
-        .y = -12,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 0,
-        .priority = 1
-    }, {
-        .x =  12,
-        .y = -12,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 4,
-        .priority = 1
-    }, {
-        .x = -20,
-        .y = -4,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 5,
-        .priority = 1
-    }, {
-        .x =  12,
-        .y = -4,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 9,
-        .priority = 1
-    }, {
-        .x = -20,
-        .y =  4,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 10,
-        .priority = 1
-    }, {
-        .x =  12,
-        .y =  4,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 14,
-        .priority = 1
-    }
-};
+    {.x = -20,
+     .y = -12,
+     .shape = SPRITE_SHAPE(32x8),
+     .size = SPRITE_SIZE(32x8),
+     .tileOffset = 0,
+     .priority = 1},
+    {.x = 12,
+     .y = -12,
+     .shape = SPRITE_SHAPE(8x8),
+     .size = SPRITE_SIZE(8x8),
+     .tileOffset = 4,
+     .priority = 1},
+    {.x = -20,
+     .y = -4,
+     .shape = SPRITE_SHAPE(32x8),
+     .size = SPRITE_SIZE(32x8),
+     .tileOffset = 5,
+     .priority = 1},
+    {.x = 12,
+     .y = -4,
+     .shape = SPRITE_SHAPE(8x8),
+     .size = SPRITE_SIZE(8x8),
+     .tileOffset = 9,
+     .priority = 1},
+    {.x = -20,
+     .y = 4,
+     .shape = SPRITE_SHAPE(32x8),
+     .size = SPRITE_SIZE(32x8),
+     .tileOffset = 10,
+     .priority = 1},
+    {.x = 12,
+     .y = 4,
+     .shape = SPRITE_SHAPE(8x8),
+     .size = SPRITE_SIZE(8x8),
+     .tileOffset = 14,
+     .priority = 1}};
 
 static const struct Subsprite sSubsprites_PCIcon[] = {
-    {
-        .x = -8,
-        .y = -12,
-        .shape = SPRITE_SHAPE(16x8),
-        .size = SPRITE_SIZE(16x8),
-        .tileOffset = 0,
-        .priority = 3
-    }, {
-        .x = -8,
-        .y = -4,
-        .shape = SPRITE_SHAPE(16x8),
-        .size = SPRITE_SIZE(16x8),
-        .tileOffset = 2,
-        .priority = 3
-    }, {
-        .x = -8,
-        .y =  4,
-        .shape = SPRITE_SHAPE(16x8),
-        .size = SPRITE_SIZE(16x8),
-        .tileOffset = 4,
-        .priority = 3
-    }
-};
+    {.x = -8,
+     .y = -12,
+     .shape = SPRITE_SHAPE(16x8),
+     .size = SPRITE_SIZE(16x8),
+     .tileOffset = 0,
+     .priority = 3},
+    {.x = -8,
+     .y = -4,
+     .shape = SPRITE_SHAPE(16x8),
+     .size = SPRITE_SIZE(16x8),
+     .tileOffset = 2,
+     .priority = 3},
+    {.x = -8,
+     .y = 4,
+     .shape = SPRITE_SHAPE(16x8),
+     .size = SPRITE_SIZE(16x8),
+     .tileOffset = 4,
+     .priority = 3}};
 
 static const struct SubspriteTable sSubspriteTable_PageSwapFrame[] = {
-    {ARRAY_COUNT(sSubsprites_PageSwapFrame), sSubsprites_PageSwapFrame}
-};
+    {ARRAY_COUNT(sSubsprites_PageSwapFrame), sSubsprites_PageSwapFrame}};
 
 static const struct SubspriteTable sSubspriteTable_PageSwapText[] = {
     {ARRAY_COUNT(sSubsprites_PageSwapText), sSubsprites_PageSwapText},
     {ARRAY_COUNT(sSubsprites_PageSwapText), sSubsprites_PageSwapText},
-    {ARRAY_COUNT(sSubsprites_PageSwapText), sSubsprites_PageSwapText}
-};
+    {ARRAY_COUNT(sSubsprites_PageSwapText), sSubsprites_PageSwapText}};
 
 static const struct SubspriteTable sSubspriteTable_Button[] = {
-    {ARRAY_COUNT(sSubsprites_Button), sSubsprites_Button}
-};
+    {ARRAY_COUNT(sSubsprites_Button), sSubsprites_Button}};
 
 static const struct SubspriteTable sSubspriteTable_PCIcon[] = {
-    {ARRAY_COUNT(sSubsprites_PCIcon), sSubsprites_PCIcon}
-};
+    {ARRAY_COUNT(sSubsprites_PCIcon), sSubsprites_PCIcon}};
 
 static const struct SpriteFrameImage sImageTable_PCIcon[] = {
     {sPCIconOff_Gfx, sizeof(sPCIconOff_Gfx)},
@@ -2320,33 +2244,27 @@ static const struct SpriteFrameImage sImageTable_PCIcon[] = {
 
 static const union AnimCmd sAnim_Loop[] = {
     ANIMCMD_FRAME(0, 1),
-    ANIMCMD_JUMP(0)
-};
+    ANIMCMD_JUMP(0)};
 
 static const union AnimCmd sAnim_CursorSquish[] = {
     ANIMCMD_FRAME(4, 8),
     ANIMCMD_FRAME(8, 8),
-    ANIMCMD_END
-};
+    ANIMCMD_END};
 
 static const union AnimCmd sAnim_PCIcon[] = {
     ANIMCMD_FRAME(0, 2),
     ANIMCMD_FRAME(1, 2),
-    ANIMCMD_JUMP(0)
-};
+    ANIMCMD_JUMP(0)};
 
 static const union AnimCmd *const sAnims_Loop[] = {
-    sAnim_Loop
-};
+    sAnim_Loop};
 
 static const union AnimCmd *const sAnims_Cursor[] = {
     sAnim_Loop,
-    sAnim_CursorSquish
-};
+    sAnim_CursorSquish};
 
 static const union AnimCmd *const sAnims_PCIcon[] = {
-    sAnim_PCIcon
-};
+    sAnim_PCIcon};
 
 static const struct SpriteTemplate sSpriteTemplate_PageSwapFrame = {
     .tileTag = GFXTAG_PAGE_SWAP_FRAME,
@@ -2355,8 +2273,7 @@ static const struct SpriteTemplate sSpriteTemplate_PageSwapFrame = {
     .anims = sAnims_Loop,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_PageSwap
-};
+    .callback = SpriteCB_PageSwap};
 
 static const struct SpriteTemplate sSpriteTemplate_PageSwapButton = {
     .tileTag = GFXTAG_PAGE_SWAP_BUTTON,
@@ -2365,8 +2282,7 @@ static const struct SpriteTemplate sSpriteTemplate_PageSwapButton = {
     .anims = sAnims_Loop,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy
-};
+    .callback = SpriteCallbackDummy};
 
 static const struct SpriteTemplate sSpriteTemplate_PageSwapText = {
     .tileTag = GFXTAG_PAGE_SWAP_UPPER,
@@ -2375,8 +2291,7 @@ static const struct SpriteTemplate sSpriteTemplate_PageSwapText = {
     .anims = sAnims_Loop,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy
-};
+    .callback = SpriteCallbackDummy};
 
 static const struct SpriteTemplate sSpriteTemplate_BackButton = {
     .tileTag = GFXTAG_BACK_BUTTON,
@@ -2385,8 +2300,7 @@ static const struct SpriteTemplate sSpriteTemplate_BackButton = {
     .anims = sAnims_Loop,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy
-};
+    .callback = SpriteCallbackDummy};
 
 static const struct SpriteTemplate sSpriteTemplate_OkButton = {
     .tileTag = GFXTAG_OK_BUTTON,
@@ -2395,8 +2309,7 @@ static const struct SpriteTemplate sSpriteTemplate_OkButton = {
     .anims = sAnims_Loop,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy
-};
+    .callback = SpriteCallbackDummy};
 
 static const struct SpriteTemplate sSpriteTemplate_Cursor = {
     .tileTag = GFXTAG_CURSOR,
@@ -2405,8 +2318,7 @@ static const struct SpriteTemplate sSpriteTemplate_Cursor = {
     .anims = sAnims_Cursor,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_Cursor
-};
+    .callback = SpriteCB_Cursor};
 
 static const struct SpriteTemplate sSpriteTemplate_InputArrow = {
     .tileTag = GFXTAG_INPUT_ARROW,
@@ -2415,8 +2327,7 @@ static const struct SpriteTemplate sSpriteTemplate_InputArrow = {
     .anims = sAnims_Loop,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_InputArrow
-};
+    .callback = SpriteCB_InputArrow};
 
 static const struct SpriteTemplate sSpriteTemplate_Underscore = {
     .tileTag = GFXTAG_UNDERSCORE,
@@ -2425,8 +2336,7 @@ static const struct SpriteTemplate sSpriteTemplate_Underscore = {
     .anims = sAnims_Loop,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_Underscore
-};
+    .callback = SpriteCB_Underscore};
 
 static const struct SpriteTemplate sSpriteTemplate_PCIcon = {
     .tileTag = TAG_NONE,
@@ -2435,43 +2345,31 @@ static const struct SpriteTemplate sSpriteTemplate_PCIcon = {
     .anims = sAnims_PCIcon,
     .images = sImageTable_PCIcon,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy
-};
+    .callback = SpriteCallbackDummy};
 
 static const u8 *const sNamingScreenKeyboardText[KBPAGE_COUNT][KBROW_COUNT] = {
     [KEYBOARD_LETTERS_LOWER] = {
         gText_NamingScreenKeyboard_abcdef,
         gText_NamingScreenKeyboard_ghijkl,
         gText_NamingScreenKeyboard_mnopqrs,
-        gText_NamingScreenKeyboard_tuvwxyz
-    },
-    [KEYBOARD_LETTERS_UPPER] = {
-        gText_NamingScreenKeyboard_ABCDEF,
-        gText_NamingScreenKeyboard_GHIJKL,
-        gText_NamingScreenKeyboard_MNOPQRS,
-        gText_NamingScreenKeyboard_TUVWXYZ
-    },
-    [KEYBOARD_SYMBOLS] = {
-        gText_NamingScreenKeyboard_01234,
-        gText_NamingScreenKeyboard_56789,
-        gText_NamingScreenKeyboard_Symbols1,
-        gText_NamingScreenKeyboard_Symbols2
-    },
+        gText_NamingScreenKeyboard_tuvwxyz},
+    [KEYBOARD_LETTERS_UPPER] = {gText_NamingScreenKeyboard_ABCDEF, gText_NamingScreenKeyboard_GHIJKL, gText_NamingScreenKeyboard_MNOPQRS, gText_NamingScreenKeyboard_TUVWXYZ},
+    [KEYBOARD_SYMBOLS] = {gText_NamingScreenKeyboard_01234, gText_NamingScreenKeyboard_56789, gText_NamingScreenKeyboard_Symbols1, gText_NamingScreenKeyboard_Symbols2},
 };
 
 static const struct SpriteSheet sSpriteSheets[] = {
-    {gNamingScreenBackButton_Gfx,     0x1E0,  GFXTAG_BACK_BUTTON},
-    {gNamingScreenOKButton_Gfx,       0x1E0,  GFXTAG_OK_BUTTON},
-    {gNamingScreenPageSwapFrame_Gfx,  0x280,  GFXTAG_PAGE_SWAP_FRAME},
-    {gNamingScreenPageSwapButton_Gfx, 0x100,  GFXTAG_PAGE_SWAP_BUTTON},
-    {gNamingScreenPageSwapUpper_Gfx,  0x060,  GFXTAG_PAGE_SWAP_UPPER},
-    {gNamingScreenPageSwapLower_Gfx,  0x060,  GFXTAG_PAGE_SWAP_LOWER},
-    {gNamingScreenPageSwapOthers_Gfx, 0x060,  GFXTAG_PAGE_SWAP_OTHERS},
-    {gNamingScreenCursor_Gfx,         0x080,  GFXTAG_CURSOR},
-    {gNamingScreenCursorSquished_Gfx, 0x080,  GFXTAG_CURSOR_SQUISHED},
-    {gNamingScreenCursorFilled_Gfx,   0x080,  GFXTAG_CURSOR_FILLED},
-    {gNamingScreenInputArrow_Gfx,     0x020,  GFXTAG_INPUT_ARROW},
-    {gNamingScreenUnderscore_Gfx,     0x020,  GFXTAG_UNDERSCORE},
+    {gNamingScreenBackButton_Gfx, 0x1E0, GFXTAG_BACK_BUTTON},
+    {gNamingScreenOKButton_Gfx, 0x1E0, GFXTAG_OK_BUTTON},
+    {gNamingScreenPageSwapFrame_Gfx, 0x280, GFXTAG_PAGE_SWAP_FRAME},
+    {gNamingScreenPageSwapButton_Gfx, 0x100, GFXTAG_PAGE_SWAP_BUTTON},
+    {gNamingScreenPageSwapUpper_Gfx, 0x060, GFXTAG_PAGE_SWAP_UPPER},
+    {gNamingScreenPageSwapLower_Gfx, 0x060, GFXTAG_PAGE_SWAP_LOWER},
+    {gNamingScreenPageSwapOthers_Gfx, 0x060, GFXTAG_PAGE_SWAP_OTHERS},
+    {gNamingScreenCursor_Gfx, 0x080, GFXTAG_CURSOR},
+    {gNamingScreenCursorSquished_Gfx, 0x080, GFXTAG_CURSOR_SQUISHED},
+    {gNamingScreenCursorFilled_Gfx, 0x080, GFXTAG_CURSOR_FILLED},
+    {gNamingScreenInputArrow_Gfx, 0x020, GFXTAG_INPUT_ARROW},
+    {gNamingScreenUnderscore_Gfx, 0x020, GFXTAG_UNDERSCORE},
     {} // terminator
 };
 

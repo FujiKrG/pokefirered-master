@@ -1,4 +1,4 @@
-#include "global.h"
+﻿#include "global.h"
 #include "gflib.h"
 #include "battle_anim.h"
 #include "battle_util.h"
@@ -478,6 +478,18 @@ static const u8 gInitialMovementTypeFacingDirections[MOVEMENT_TYPES_COUNT] = {
 
 static void SpriteCallback_GreenNormalBOverlay(struct Sprite *sprite);
 
+static void SpriteCallback_NamingScreenGreenNormalB(struct Sprite *sprite);
+
+static const struct SpriteTemplate sNamingScreenGreenNormalB_SpriteTemplate = {
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_NONE,
+    .oam = &gObjectEventBaseOam_32x32,
+    .anims = sAnimTable_GreenNormal,
+    .images = sPicTable_GreenNormalB,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallback_NamingScreenGreenNormalB,
+};
+
 static const struct SpriteTemplate sGreenNormalB_SpriteTemplate = {
     .tileTag = TAG_NONE,
     .paletteTag = TAG_NONE,
@@ -626,6 +638,93 @@ static void SpriteCallback_GreenNormalBOverlay(struct Sprite *sprite)
 
     sprite->animBeginning = FALSE;
     sprite->animPaused = TRUE;
+}
+
+static void SpriteCallback_NamingScreenGreenNormalB(struct Sprite *sprite)
+{
+    struct Sprite *mainSprite;
+    const union AnimCmd *animCmd;
+    u8 mainSpriteId = sprite->data[0];
+
+    if (mainSpriteId >= MAX_SPRITES || !gSprites[mainSpriteId].inUse)
+    {
+        DestroySprite(sprite);
+        return;
+    }
+
+    mainSprite = &gSprites[mainSpriteId];
+
+    sprite->x = mainSprite->x;
+    sprite->y = mainSprite->y;
+    sprite->x2 = mainSprite->x2;
+    sprite->y2 = mainSprite->y2;
+    sprite->subpriority = mainSprite->subpriority;
+    sprite->oam.priority = mainSprite->oam.priority;
+    sprite->coordOffsetEnabled = mainSprite->coordOffsetEnabled;
+    sprite->invisible = mainSprite->invisible;
+    sprite->oam.paletteNum = 12;
+
+    animCmd = &mainSprite->anims[mainSprite->animNum][mainSprite->animCmdIndex];
+
+    if (animCmd->type >= 0 && animCmd->frame.imageValue >= 0 && animCmd->frame.imageValue < 9)
+    {
+        RequestSpriteFrameImageCopy(
+            animCmd->frame.imageValue,
+            sprite->oam.tileNum,
+            sPicTable_GreenNormalB);
+
+        SetSpriteOamFlipBits(sprite, animCmd->frame.hFlip, animCmd->frame.vFlip);
+    }
+
+    sprite->animBeginning = FALSE;
+    sprite->animPaused = TRUE;
+}
+
+void CreateNamingScreenGreenNormalBOverlay(u8 mainSpriteId)
+{
+    struct Sprite *mainSprite;
+    struct Sprite *overlaySprite;
+    u8 spriteId;
+
+    if (mainSpriteId >= MAX_SPRITES || !gSprites[mainSpriteId].inUse)
+        return;
+
+    mainSprite = &gSprites[mainSpriteId];
+
+    spriteId = CreateSpriteAtEnd(
+        &sNamingScreenGreenNormalB_SpriteTemplate,
+        mainSprite->x,
+        mainSprite->y,
+        mainSprite->subpriority);
+
+    if (spriteId == MAX_SPRITES)
+        return;
+        
+    overlaySprite = &gSprites[spriteId];
+    overlaySprite->data[0] = mainSpriteId;
+    overlaySprite->oam.paletteNum = 12;
+    overlaySprite->animBeginning = FALSE;
+    overlaySprite->animPaused = TRUE;
+}
+
+void LoadNamingScreenGreenNormalBPalette(void)
+{
+    gReservedSpritePaletteCount = OBJ_PALSLOT_COUNT;
+    LoadObjectEventPalette(OBJ_EVENT_PAL_TAG_PLAYER_GREEN_B);
+    gReservedSpritePaletteCount = OBJ_PALSLOT_COUNT + 1;
+}
+
+void DestroyNamingScreenGreenNormalBOverlay(void)
+{
+    u8 i;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == SpriteCallback_NamingScreenGreenNormalB)
+        {
+            DestroySprite(&gSprites[i]);
+        }
+    }
 }
 
 static const struct SpritePalette sObjectEventSpritePalettes[] = {
@@ -3285,9 +3384,9 @@ u8 LoadPlayerObjectEventPalette(u8 gender)
 
     if (gender == FEMALE)
     {
-        LoadPalette(gObjectEventPal_PlayerGreenB, OBJ_PLTT_ID(12), PLTT_SIZE_4BPP);
-        ApplyGlobalFieldPaletteTint(12);
-        gReservedSpritePaletteCount = 13;
+        gReservedSpritePaletteCount = OBJ_PALSLOT_COUNT;
+        LoadObjectEventPalette(OBJ_EVENT_PAL_TAG_PLAYER_GREEN_B);
+        gReservedSpritePaletteCount = OBJ_PALSLOT_COUNT + 1;
     }
 
     return paletteNum;
