@@ -668,10 +668,15 @@ static void SpriteCallback_NamingScreenGreenNormalB(struct Sprite *sprite)
 
     if (animCmd->type >= 0 && animCmd->frame.imageValue >= 0 && animCmd->frame.imageValue < 9)
     {
-        RequestSpriteFrameImageCopy(
-            animCmd->frame.imageValue,
-            sprite->oam.tileNum,
-            sPicTable_GreenNormalB);
+        if (sprite->data[1] != animCmd->frame.imageValue)
+        {
+            RequestSpriteFrameImageCopy(
+                animCmd->frame.imageValue,
+                sprite->oam.tileNum,
+                sPicTable_GreenNormalB);
+
+            sprite->data[1] = animCmd->frame.imageValue;
+        }
 
         SetSpriteOamFlipBits(sprite, animCmd->frame.hFlip, animCmd->frame.vFlip);
     }
@@ -699,9 +704,10 @@ void CreateNamingScreenGreenNormalBOverlay(u8 mainSpriteId)
 
     if (spriteId == MAX_SPRITES)
         return;
-        
+
     overlaySprite = &gSprites[spriteId];
     overlaySprite->data[0] = mainSpriteId;
+    overlaySprite->data[1] = 0xFF;
     overlaySprite->oam.paletteNum = 12;
     overlaySprite->animBeginning = FALSE;
     overlaySprite->animPaused = TRUE;
