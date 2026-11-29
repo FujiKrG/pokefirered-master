@@ -492,7 +492,7 @@ static const struct SpriteTemplate sNamingScreenGreenNormalB_SpriteTemplate = {
 
 static const struct SpriteTemplate sGreenNormalB_SpriteTemplate = {
     .tileTag = TAG_NONE,
-    .paletteTag = TAG_NONE,
+    .paletteTag = OBJ_EVENT_PAL_TAG_PLAYER_GREEN_B,
     .oam = &gObjectEventBaseOam_32x32,
     .anims = sAnimTable_GreenNormal,
     .images = sPicTable_GreenNormalB,
@@ -504,10 +504,16 @@ static u8 sGreenNormalB_SpriteId;
 
 static void DestroyGreenNormalBOverlay(void)
 {
+    u8 paletteNum;
+
     if (sGreenNormalB_SpriteId != 0)
     {
         if (gSprites[sGreenNormalB_SpriteId].inUse)
+        {
+            paletteNum = gSprites[sGreenNormalB_SpriteId].oam.paletteNum;
             DestroySprite(&gSprites[sGreenNormalB_SpriteId]);
+            FieldEffectFreePaletteIfUnused(paletteNum);
+        }
 
         sGreenNormalB_SpriteId = 0;
     }
@@ -549,17 +555,15 @@ static void SyncGreenNormalBOverlay(struct ObjectEvent *objectEvent)
 
     overlaySprite->coordOffsetEnabled = mainSprite->coordOffsetEnabled;
     overlaySprite->invisible = mainSprite->invisible;
-
-    overlaySprite->oam.paletteNum = 12;
 }
 
 static void CreateGreenNormalBOverlay(u8 objectEventId)
 {
     struct ObjectEvent *objectEvent;
-
     struct Sprite *mainSprite;
     struct Sprite *overlaySprite;
     u8 spriteId;
+    u8 paletteNum;
 
     if (objectEventId >= OBJECT_EVENTS_COUNT)
         return;
@@ -576,6 +580,10 @@ static void CreateGreenNormalBOverlay(u8 objectEventId)
 
     mainSprite = &gSprites[objectEvent->spriteId];
 
+    paletteNum = LoadObjectEventPalette(OBJ_EVENT_PAL_TAG_PLAYER_GREEN_B);
+    if (paletteNum == 0xFF)
+        return;
+
     spriteId = CreateSpriteAtEnd(
         &sGreenNormalB_SpriteTemplate,
         mainSprite->x,
@@ -583,23 +591,27 @@ static void CreateGreenNormalBOverlay(u8 objectEventId)
         mainSprite->subpriority);
 
     if (spriteId == MAX_SPRITES)
+    {
+        FieldEffectFreePaletteIfUnused(paletteNum);
         return;
+    }
+
     if (spriteId < objectEvent->spriteId)
     {
         DestroySprite(&gSprites[spriteId]);
+        FieldEffectFreePaletteIfUnused(paletteNum);
         return;
     }
+
     sGreenNormalB_SpriteId = spriteId;
     overlaySprite = &gSprites[spriteId];
 
     overlaySprite->sObjEventId = objectEventId;
-    overlaySprite->oam.paletteNum = 12;
     overlaySprite->animBeginning = FALSE;
     overlaySprite->animPaused = TRUE;
 
     SyncGreenNormalBOverlay(objectEvent);
 }
-
 static void SpriteCallback_GreenNormalBOverlay(struct Sprite *sprite)
 {
     struct ObjectEvent *objectEvent;
@@ -3389,13 +3401,6 @@ u8 LoadPlayerObjectEventPalette(u8 gender)
         break;
     }
     u8 paletteNum = LoadObjectEventPalette(paletteTag);
-
-    if (gender == FEMALE)
-    {
-        gReservedSpritePaletteCount = OBJ_PALSLOT_COUNT;
-        LoadObjectEventPalette(OBJ_EVENT_PAL_TAG_PLAYER_GREEN_B);
-        gReservedSpritePaletteCount = OBJ_PALSLOT_COUNT + 1;
-    }
 
     return paletteNum;
 }
