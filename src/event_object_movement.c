@@ -715,9 +715,11 @@ void CreateNamingScreenGreenNormalBOverlay(u8 mainSpriteId)
 
 void LoadNamingScreenGreenNormalBPalette(void)
 {
+    u8 reservedPaletteCount = gReservedSpritePaletteCount;
+
     gReservedSpritePaletteCount = OBJ_PALSLOT_COUNT;
     LoadObjectEventPalette(OBJ_EVENT_PAL_TAG_PLAYER_GREEN_B);
-    gReservedSpritePaletteCount = OBJ_PALSLOT_COUNT + 1;
+    gReservedSpritePaletteCount = reservedPaletteCount;
 }
 
 void DestroyNamingScreenGreenNormalBOverlay(void)

@@ -32,11 +32,49 @@
 #include "event_scripts.h"
 #include "save.h"
 #include "rtc.h"
+#include "pokemon.h"
+#include "constants/moves.h"
+#include "constants/abilities.h"
 
 // this file's functions
 static void ResetMiniGamesResults(void);
 static void ResetItemFlags(void);
 static void ResetDexNav(void);
+static void CreateStartingPartyMon(u16 species, u8 nature, u8 abilityNum, u16 heldItem, const u16 *moves, const u8 *evs);
+
+static void CreateStartingPartyMon(u16 species, u8 nature, u8 abilityNum, u16 heldItem, const u16 *moves, const u8 *evs)
+{
+    static const s32 sEvFields[NUM_STATS] =
+        {
+            MON_DATA_HP_EV,
+            MON_DATA_ATK_EV,
+            MON_DATA_DEF_EV,
+            MON_DATA_SPEED_EV,
+            MON_DATA_SPATK_EV,
+            MON_DATA_SPDEF_EV,
+    };
+
+    struct Pokemon *mon = &gPlayerParty[gPlayerPartyCount];
+    u8 i;
+    u8 value;
+
+    CreateMonWithNature(mon, species, RandomUniform(RNG_NONE, 80, 90), 31, nature);
+
+    value = abilityNum;
+    SetMonData(mon, MON_DATA_ABILITY_NUM, &value);
+
+    SetMonData(mon, MON_DATA_HELD_ITEM, &heldItem);
+
+    for (i = 0; i < MAX_MON_MOVES; i++)
+        SetMonMoveSlot(mon, moves[i], i);
+
+    for (i = 0; i < NUM_STATS; i++)
+        SetMonData(mon, sEvFields[i], &evs[i]);
+
+    CalculateMonStats(mon);
+
+    gPlayerPartyCount++;
+}
 
 // EWRAM vars
 EWRAM_DATA bool8 gDifferentSaveFile = FALSE;
@@ -143,6 +181,32 @@ void NewGameInitData(void)
     EnableNationalPokedex_RSE();
     gPlayerPartyCount = 0;
     ZeroPlayerPartyMons();
+    {
+        static const u16 sGreninjaMoves[] = {MOVE_SURF, MOVE_WATERFALL, MOVE_DARK_PULSE, MOVE_WATER_SHURIKEN};
+        static const u8 sGreninjaEvs[] = {0, 0, 4, 252, 252, 0};
+
+        static const u16 sAurorusMoves[] = {MOVE_FLASH, MOVE_FREEZE_DRY, MOVE_EARTH_POWER, MOVE_STEALTH_ROCK};
+        static const u8 sAurorusEvs[] = {252, 0, 0, 0, 252, 4};
+
+        static const u16 sHelioliskMoves[] = {MOVE_THUNDERBOLT, MOVE_HYPER_VOICE, MOVE_VOLT_SWITCH, MOVE_GRASS_KNOT};
+        static const u8 sHelioliskEvs[] = {0, 0, 4, 252, 252, 0};
+
+        static const u16 sCharizardMoves[] = {MOVE_FLY, MOVE_STRENGTH, MOVE_FIRE_BLAST, MOVE_SOLAR_BEAM};
+        static const u8 sCharizardEvs[] = {0, 0, 4, 252, 252, 0};
+
+        static const u16 sAegislashMoves[] = {MOVE_CUT, MOVE_ROCK_SMASH, MOVE_KINGS_SHIELD, MOVE_SHADOW_SNEAK};
+        static const u8 sAegislashEvs[] = {252, 252, 4, 0, 0, 0};
+
+        static const u16 sSylveonMoves[] = {MOVE_HYPER_VOICE, MOVE_WISH, MOVE_PROTECT, MOVE_HEAL_BELL};
+        static const u8 sSylveonEvs[] = {252, 0, 4, 0, 0, 252};
+
+        CreateStartingPartyMon(SPECIES_GRENINJA_BATTLE_BOND, NATURE_TIMID, 0, ITEM_LIFE_ORB, sGreninjaMoves, sGreninjaEvs);
+        CreateStartingPartyMon(SPECIES_AURORUS, NATURE_MODEST, 0, ITEM_LEFTOVERS, sAurorusMoves, sAurorusEvs);
+        CreateStartingPartyMon(SPECIES_HELIOLISK, NATURE_TIMID, 0, ITEM_CHOICE_SCARF, sHelioliskMoves, sHelioliskEvs);
+        CreateStartingPartyMon(SPECIES_CHARIZARD, NATURE_TIMID, 0, ITEM_CHARIZARDITE_Y, sCharizardMoves, sCharizardEvs);
+        CreateStartingPartyMon(SPECIES_AEGISLASH, NATURE_ADAMANT, 0, ITEM_WEAKNESS_POLICY, sAegislashMoves, sAegislashEvs);
+        CreateStartingPartyMon(SPECIES_SYLVEON, NATURE_CALM, 2, ITEM_LEFTOVERS, sSylveonMoves, sSylveonEvs);
+    }
     ResetPokemonStorageSystem();
     DeactivateAllRoamers();
     gSaveBlock1Ptr->registeredItem = ITEM_NONE;
