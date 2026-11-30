@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from PIL import Image
 
@@ -9,13 +8,13 @@ OUTPUT.mkdir(exist_ok=True)
 
 FILES = [
     {
-        "source": "green_roller_skates_a.png",
+        "source": "green_bike_a.png",
         "reference": "green_normal_a.png",
         "mapping": {**{i: i + 1 for i in range(13)}, 13: 0},
         "source_transparency": 13,
     },
     {
-        "source": "green_roller_skates_b.png",
+        "source": "green_bike_b.png",
         "reference": "green_normal_b.png",
         "mapping": {0: 1, 1: 2, 2: 3, 3: 4, 4: 0},
         "source_transparency": 4,
