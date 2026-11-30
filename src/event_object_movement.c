@@ -570,7 +570,7 @@ static void CreateGreenNormalBOverlay(u8 objectEventId)
 
     objectEvent = &gObjectEvents[objectEventId];
 
-    if (objectEvent->movementType != MOVEMENT_TYPE_PLAYER || (objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_NORMAL && objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_SURF))
+    if (objectEvent->movementType != MOVEMENT_TYPE_PLAYER || (objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_NORMAL && objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_SURF && objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_ROLLER_SKATES))
         return;
 
     DestroyGreenNormalBOverlay();
@@ -626,7 +626,7 @@ static void SpriteCallback_GreenNormalBOverlay(struct Sprite *sprite)
 
     objectEvent = &gObjectEvents[sprite->sObjEventId];
 
-    if (objectEvent->spriteId >= MAX_SPRITES || !gSprites[objectEvent->spriteId].inUse || (objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_NORMAL && objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_SURF))
+    if (objectEvent->spriteId >= MAX_SPRITES || !gSprites[objectEvent->spriteId].inUse || (objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_NORMAL && objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_SURF && objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_ROLLER_SKATES))
     {
         DestroyGreenNormalBOverlay();
         return;
@@ -647,6 +647,11 @@ static void SpriteCallback_GreenNormalBOverlay(struct Sprite *sprite)
         {
             picTable = sPicTable_GreenSurfB;
             numFrames = 12;
+        }
+        else if (objectEvent->graphicsId == OBJ_EVENT_GFX_GREEN_ROLLER_SKATES)
+        {
+            picTable = sPicTable_GreenRollerSkatesB;
+            numFrames = 9;
         }
         else
         {
