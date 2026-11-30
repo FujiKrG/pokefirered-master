@@ -1560,10 +1560,10 @@ static const union AnimCmd *const sAnimTable_GreenNormal[] = {
     [ANIM_STD_GO_FASTEST_WEST] = sAnim_GoFastestWest,
     [ANIM_STD_GO_FASTEST_EAST] = sAnim_GoFastestEast,
 
-    [ANIM_RUN_SOUTH] = sAnim_GoSouth,
-    [ANIM_RUN_NORTH] = sAnim_GoNorth,
-    [ANIM_RUN_WEST] = sAnim_GoWest,
-    [ANIM_RUN_EAST] = sAnim_GoEast,
+    [ANIM_RUN_SOUTH] = sAnim_RunSouth,
+    [ANIM_RUN_NORTH] = sAnim_RunNorth,
+    [ANIM_RUN_WEST] = sAnim_RunWest,
+    [ANIM_RUN_EAST] = sAnim_RunEast,
 
     [ANIM_SPIN_SOUTH] = sAnim_SpinSouth,
     [ANIM_SPIN_NORTH] = sAnim_SpinNorth,

@@ -570,7 +570,7 @@ static void CreateGreenNormalBOverlay(u8 objectEventId)
 
     objectEvent = &gObjectEvents[objectEventId];
 
-    if (objectEvent->movementType != MOVEMENT_TYPE_PLAYER || objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_NORMAL)
+    if (objectEvent->movementType != MOVEMENT_TYPE_PLAYER || (objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_NORMAL && objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_SURF))
         return;
 
     DestroyGreenNormalBOverlay();
@@ -626,7 +626,7 @@ static void SpriteCallback_GreenNormalBOverlay(struct Sprite *sprite)
 
     objectEvent = &gObjectEvents[sprite->sObjEventId];
 
-    if (objectEvent->spriteId >= MAX_SPRITES || !gSprites[objectEvent->spriteId].inUse || objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_NORMAL)
+    if (objectEvent->spriteId >= MAX_SPRITES || !gSprites[objectEvent->spriteId].inUse || (objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_NORMAL && objectEvent->graphicsId != OBJ_EVENT_GFX_GREEN_SURF))
     {
         DestroyGreenNormalBOverlay();
         return;
@@ -638,14 +638,31 @@ static void SpriteCallback_GreenNormalBOverlay(struct Sprite *sprite)
 
     animCmd = &mainSprite->anims[mainSprite->animNum][mainSprite->animCmdIndex];
 
-    if (animCmd->type >= 0 && animCmd->frame.imageValue >= 0 && animCmd->frame.imageValue < 9)
+    if (animCmd->type >= 0 && animCmd->frame.imageValue >= 0)
     {
-        RequestSpriteFrameImageCopy(
-            animCmd->frame.imageValue,
-            sprite->oam.tileNum,
-            sPicTable_GreenNormalB);
+        const struct SpriteFrameImage *picTable;
+        s16 numFrames;
 
-        SetSpriteOamFlipBits(sprite, animCmd->frame.hFlip, animCmd->frame.vFlip);
+        if (objectEvent->graphicsId == OBJ_EVENT_GFX_GREEN_SURF)
+        {
+            picTable = sPicTable_GreenSurfB;
+            numFrames = 12;
+        }
+        else
+        {
+            picTable = sPicTable_GreenNormalB;
+            numFrames = 20;
+        }
+
+        if (animCmd->frame.imageValue < numFrames)
+        {
+            RequestSpriteFrameImageCopy(
+                animCmd->frame.imageValue,
+                sprite->oam.tileNum,
+                picTable);
+
+            SetSpriteOamFlipBits(sprite, animCmd->frame.hFlip, animCmd->frame.vFlip);
+        }
     }
 
     sprite->animBeginning = FALSE;
