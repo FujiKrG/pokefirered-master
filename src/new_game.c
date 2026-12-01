@@ -226,6 +226,7 @@ void NewGameInitData(void)
     AddBagItem(ITEM_OLD_ROD, 1);
     AddBagItem(ITEM_DOWSING_MACHINE, 1);
     AddBagItem(ITEM_TOWN_MAP, 1);
+    AddBagItem(ITEM_MEGA_RING, 1);
     NewGameInitPCItems();
     // ClearEnigmaBerries();
     InitEasyChatPhrases();
