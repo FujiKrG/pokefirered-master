@@ -105,14 +105,21 @@ enum {
 #define XY_INTRO_MARK_END_SCALE 0x0080
 #define XY_INTRO_MARK_BREATHING_AMPLITUDE 2
 #define XY_INTRO_BG_FADE_END_COEFF 3
-#define XY_INTRO_MARK_PALETTE_MASK ((1 << 8) | (1 << 9))
+#define XY_INTRO_MARK_BLUE_PALETTE_MASK (1 << 8)
+#define XY_INTRO_MARK_WHITE_PALETTE_MASK (1 << 9)
 #define XY_INTRO_BACKGROUND_PALETTE_MASK 0x003F
-#define XY_INTRO_MARK_REVEAL_DURATION 30
+#define XY_INTRO_MARK_REVEAL_DURATION 60
 #define XY_INTRO_BACKGROUND_REVEAL_DURATION 30
 #define XY_INTRO_BLACK_HOLD_FRAMES 12
 #define XY_INTRO_BLACK_FADE_DELAY 3
 // MUS_XY_TITLE runs at 75 BPM, so its player clock advances once per frame.
 #define XY_TITLE_MUSIC_TICKS_PER_SECOND 60
+#define XY_INTRO_EXPLOSION_FRAME_COUNT 24
+#define XY_INTRO_EXPLOSION_DURATION (2 * XY_TITLE_MUSIC_TICKS_PER_SECOND)
+#define XY_INTRO_EXPLOSION_FRAME_DURATION (XY_INTRO_EXPLOSION_DURATION / XY_INTRO_EXPLOSION_FRAME_COUNT)
+#define XY_INTRO_EXPLOSION_TILES_PER_ROW (DISPLAY_WIDTH / 8)
+#define XY_INTRO_EXPLOSION_TILE_ROWS (DISPLAY_HEIGHT / 8)
+#define XY_INTRO_EXPLOSION_SHEET_TILES_PER_ROW (XY_INTRO_EXPLOSION_FRAME_COUNT * XY_INTRO_EXPLOSION_TILES_PER_ROW)
 #define XY_TITLE_MARK_MOVE_START_TICK (9 * XY_TITLE_MUSIC_TICKS_PER_SECOND)
 #define XY_TITLE_MARK_MOVE_END_TICK (11 * XY_TITLE_MUSIC_TICKS_PER_SECOND)
 #define XY_TITLE_MARK_START_X (DISPLAY_WIDTH / 2)
@@ -347,6 +354,8 @@ static const u8 sXyIntroMarkTilemap[] = INCBIN_U8("graphics/intro/xy/mark.bin");
 static const u32 sXyIntroMaskTiles[] = INCBIN_U32("graphics/intro/xy/mask.4bpp");
 static const u32 sXyIntroBorderTiles[] = INCBIN_U32("graphics/intro/xy/border.4bpp");
 static const u16 sXyIntroBorderTilemap[] = INCBIN_U16("graphics/intro/xy/border.bin");
+static const u32 sXyIntroExplosionTiles[] = INCBIN_U32("graphics/intro/xy/X-plosion.4bpp");
+static const u16 sXyIntroExplosionPalette[] = INCBIN_U16("graphics/intro/xy/X-plosion.gbapal");
 const u16 gXyIntroPalette[] = INCBIN_U16("graphics/intro/xy/palette.gbapal");
 
 static const struct BgTemplate sBgTemplates_GameFreakScene[] = {
@@ -386,6 +395,18 @@ static const struct BgTemplate sBgTemplates_Scene1[] = {
         .paletteMode = 0,
         .priority = 0,
         .baseTile = 0x000
+    }
+};
+
+static const struct BgTemplate sBgTemplates_XyIntroExplosion[] = {
+    {
+        .bg = BG_XY_INTRO_BACKGROUND,
+        .charBaseIndex = 0,
+        .mapBaseIndex = 28,
+        .screenSize = 0,
+        .paletteMode = 0,
+        .priority = 0,
+        .baseTile = 0
     }
 };
 
@@ -1419,6 +1440,22 @@ static void SceneXy_AnimateMarkToTitle(u32 elapsedTicks)
                 x, y, scale, scale, 0);
 }
 
+static void SceneXy_LoadExplosionFrame(u8 frame)
+{
+    u16 row;
+
+    for (row = 0; row < XY_INTRO_EXPLOSION_TILE_ROWS; row++)
+    {
+        const u32 *src = sXyIntroExplosionTiles
+            + (row * XY_INTRO_EXPLOSION_SHEET_TILES_PER_ROW
+               + frame * XY_INTRO_EXPLOSION_TILES_PER_ROW) * 8;
+        void *dest = (u8 *)BG_CHAR_ADDR(0)
+            + row * XY_INTRO_EXPLOSION_TILES_PER_ROW * 32;
+
+        CpuCopy16(src, dest, XY_INTRO_EXPLOSION_TILES_PER_ROW * 32);
+    }
+}
+
 static void IntroCB_XySequence(struct IntroSequenceData * this)
 {
     u32 musicClock;
@@ -1438,86 +1475,134 @@ static void IntroCB_XySequence(struct IntroSequenceData * this)
         SetGpuReg(REG_OFFSET_WIN1H, 0);
         SetGpuReg(REG_OFFSET_WIN1V, 0);
         ResetBgsAndClearDma3BusyFlags(FALSE);
-        InitBgsFromTemplates(1, sBgTemplates_XyIntro, ARRAY_COUNT(sBgTemplates_XyIntro));
-
+        InitBgsFromTemplates(0, sBgTemplates_XyIntroExplosion, ARRAY_COUNT(sBgTemplates_XyIntroExplosion));
         memset(this->unused1, 0, sizeof(this->unused1));
         SetBgTilemapBuffer(BG_XY_INTRO_BACKGROUND, this->unused1);
-        SetBgTilemapBuffer(BG_XY_INTRO_MASK, this->unused1 + 0x800);
-        SetBgTilemapBuffer(BG_XY_INTRO_MARK, this->unused1 + 0x1000);
-        CpuCopy16(gXyIntroBackgroundTiles, BG_CHAR_ADDR(0), sizeof(gXyIntroBackgroundTiles));
-        CpuCopy16(sXyIntroMarkTiles, BG_CHAR_ADDR(3), sizeof(sXyIntroMarkTiles));
-        CopyToBgTilemapBuffer(BG_XY_INTRO_BACKGROUND, gXyIntroBackgroundTilemap,
-                              sizeof(gXyIntroBackgroundTilemap), 0);
-        CopyToBgTilemapBuffer(BG_XY_INTRO_MASK, sXyIntroBorderTilemap,
-                              sizeof(sXyIntroBorderTilemap), 0);
-        CopyToBgTilemapBuffer(BG_XY_INTRO_MARK, sXyIntroMarkTilemap,
-                              sizeof(sXyIntroMarkTilemap), 0);
-        CpuCopy16(sXyIntroMaskTiles,
-                  (void *)((u8 *)BG_CHAR_ADDR(2) + XY_INTRO_MASK_TRANSPARENT_TILE * 32),
-                  sizeof(sXyIntroMaskTiles));
-        CpuCopy16(sXyIntroBorderTiles,
-                  (void *)((u8 *)BG_CHAR_ADDR(2) + XY_INTRO_BORDER_TILE_BASE * 32),
-                  sizeof(sXyIntroBorderTiles));
+        {
+            u16 *tilemap = (u16 *)this->unused1;
+            u16 row, col;
+
+            for (row = 0; row < XY_INTRO_EXPLOSION_TILE_ROWS; row++)
+            {
+                for (col = 0; col < XY_INTRO_EXPLOSION_TILES_PER_ROW; col++)
+                    tilemap[row * 32 + col] = row * XY_INTRO_EXPLOSION_TILES_PER_ROW + col;
+            }
+        }
         CopyBgTilemapBufferToVram(BG_XY_INTRO_BACKGROUND);
-        CopyBgTilemapBufferToVram(BG_XY_INTRO_MASK);
-        CopyBgTilemapBufferToVram(BG_XY_INTRO_MARK);
-        LoadPalette(gXyIntroPalette, BG_PLTT_ID(0), sizeof(gXyIntroPalette));
-        BlendPalettes(PALETTES_BG, 16, RGB_BLACK);
-        ShowBg(BG_XY_INTRO_BACKGROUND);
-        ShowBg(BG_XY_INTRO_MASK);
-        ShowBg(BG_XY_INTRO_MARK);
-        sXyIntroMarkMoveStarted = FALSE;
-        sXyIntroMarkCurrentScale = XY_INTRO_MARK_START_SCALE;
-        sXyIntroMarkMoveStartScale = XY_INTRO_MARK_END_SCALE;
-        SceneXy_SetMarkTransform(XY_INTRO_MARK_START_SCALE);
+        LoadPalette(sXyIntroExplosionPalette, BG_PLTT_ID(0), 16 * sizeof(u16));
+        {
+            u16 black = RGB_BLACK;
+            LoadPalette(&black, BG_PLTT_ID(0), sizeof(black));
+        }
+        SceneXy_LoadExplosionFrame(0);
         SetVBlankCallback(VBlankCB_Intro);
+        ShowBg(BG_XY_INTRO_BACKGROUND);
         m4aSongNumStart(MUS_XY_TITLE);
-        sXyIntroBgsInitialized = TRUE;
         this->timer = 0;
         this->state++;
         break;
     case 1:
         musicClock = GetXyTitleMusicClock();
+        if (musicClock < XY_INTRO_EXPLOSION_DURATION)
+        {
+            u8 frame = musicClock / XY_INTRO_EXPLOSION_FRAME_DURATION;
+
+            if (frame != this->timer)
+            {
+                SceneXy_LoadExplosionFrame(frame);
+                this->timer = frame;
+            }
+        }
+        else
+        {
+            SetGpuReg(REG_OFFSET_DISPCNT, 0);
+            SetVBlankCallback(NULL);
+            SetHBlankCallback(NULL);
+            DisableInterrupts(INTR_FLAG_HBLANK);
+            Intro_ResetGpuRegs();
+            SetGpuReg(REG_OFFSET_WININ, 0);
+            SetGpuReg(REG_OFFSET_WINOUT, 0);
+            SetGpuReg(REG_OFFSET_WIN0H, 0);
+            SetGpuReg(REG_OFFSET_WIN0V, 0);
+            SetGpuReg(REG_OFFSET_WIN1H, 0);
+            SetGpuReg(REG_OFFSET_WIN1V, 0);
+            ResetBgsAndClearDma3BusyFlags(FALSE);
+            InitBgsFromTemplates(1, sBgTemplates_XyIntro, ARRAY_COUNT(sBgTemplates_XyIntro));
+
+            memset(this->unused1, 0, sizeof(this->unused1));
+            SetBgTilemapBuffer(BG_XY_INTRO_BACKGROUND, this->unused1);
+            SetBgTilemapBuffer(BG_XY_INTRO_MASK, this->unused1 + 0x800);
+            SetBgTilemapBuffer(BG_XY_INTRO_MARK, this->unused1 + 0x1000);
+            CpuCopy16(gXyIntroBackgroundTiles, BG_CHAR_ADDR(0), sizeof(gXyIntroBackgroundTiles));
+            CpuCopy16(sXyIntroMarkTiles, BG_CHAR_ADDR(3), sizeof(sXyIntroMarkTiles));
+            CopyToBgTilemapBuffer(BG_XY_INTRO_BACKGROUND, gXyIntroBackgroundTilemap,
+                                  sizeof(gXyIntroBackgroundTilemap), 0);
+            CopyToBgTilemapBuffer(BG_XY_INTRO_MASK, sXyIntroBorderTilemap,
+                                  sizeof(sXyIntroBorderTilemap), 0);
+            CopyToBgTilemapBuffer(BG_XY_INTRO_MARK, sXyIntroMarkTilemap,
+                                  sizeof(sXyIntroMarkTilemap), 0);
+            CpuCopy16(sXyIntroMaskTiles,
+                      (void *)((u8 *)BG_CHAR_ADDR(2) + XY_INTRO_MASK_TRANSPARENT_TILE * 32),
+                      sizeof(sXyIntroMaskTiles));
+            CpuCopy16(sXyIntroBorderTiles,
+                      (void *)((u8 *)BG_CHAR_ADDR(2) + XY_INTRO_BORDER_TILE_BASE * 32),
+                      sizeof(sXyIntroBorderTiles));
+            CopyBgTilemapBufferToVram(BG_XY_INTRO_BACKGROUND);
+            CopyBgTilemapBufferToVram(BG_XY_INTRO_MASK);
+            CopyBgTilemapBufferToVram(BG_XY_INTRO_MARK);
+            LoadPalette(gXyIntroPalette, BG_PLTT_ID(0), sizeof(gXyIntroPalette));
+            BlendPalettes(PALETTES_BG, 16, RGB_BLACK);
+            BlendPalettes(XY_INTRO_MARK_WHITE_PALETTE_MASK, 0, RGB_BLACK);
+            ShowBg(BG_XY_INTRO_BACKGROUND);
+            ShowBg(BG_XY_INTRO_MASK);
+            ShowBg(BG_XY_INTRO_MARK);
+            sXyIntroMarkMoveStarted = FALSE;
+            sXyIntroMarkCurrentScale = XY_INTRO_MARK_START_SCALE;
+            sXyIntroMarkMoveStartScale = XY_INTRO_MARK_END_SCALE;
+            SceneXy_SetMarkTransform(XY_INTRO_MARK_START_SCALE);
+            BlendPalettes(XY_INTRO_MARK_BLUE_PALETTE_MASK, 16, RGB_BLACK);
+            SetVBlankCallback(VBlankCB_Intro);
+            sXyIntroBgsInitialized = TRUE;
+            this->timer = 0;
+            this->state++;
+        }
+        break;
+    case 2:
+        musicClock = GetXyTitleMusicClock();
         if (musicClock < XY_TITLE_MARK_MOVE_START_TICK)
         {
+            u32 logoElapsed = musicClock - XY_INTRO_EXPLOSION_DURATION;
             u16 scale = XY_INTRO_MARK_END_SCALE;
             u8 markFadeCoeff;
-            u8 bgFadeCoeff = 16;
+            u8 bgFadeCoeff;
 
-            this->timer++;
-            if (this->timer < XY_INTRO_MARK_REVEAL_DURATION)
-                markFadeCoeff = 16 - this->timer * 16 / XY_INTRO_MARK_REVEAL_DURATION;
+            if (logoElapsed < XY_INTRO_MARK_REVEAL_DURATION)
+                markFadeCoeff = 16 - logoElapsed * 16 / XY_INTRO_MARK_REVEAL_DURATION;
             else
                 markFadeCoeff = 0;
 
-            if (this->timer > XY_INTRO_MARK_REVEAL_DURATION)
-            {
-                u16 backgroundFadeTimer = this->timer - XY_INTRO_MARK_REVEAL_DURATION;
+            if (logoElapsed < XY_INTRO_BACKGROUND_REVEAL_DURATION)
+                bgFadeCoeff = 16 - logoElapsed
+                    * (16 - XY_INTRO_BG_FADE_END_COEFF)
+                    / XY_INTRO_BACKGROUND_REVEAL_DURATION;
+            else
+                bgFadeCoeff = XY_INTRO_BG_FADE_END_COEFF;
 
-                if (backgroundFadeTimer < XY_INTRO_BACKGROUND_REVEAL_DURATION)
-                    bgFadeCoeff = 16
-                        - backgroundFadeTimer
-                            * (16 - XY_INTRO_BG_FADE_END_COEFF)
-                            / XY_INTRO_BACKGROUND_REVEAL_DURATION;
-                else
-                    bgFadeCoeff = XY_INTRO_BG_FADE_END_COEFF;
-            }
-
-            if (this->timer <= XY_INTRO_LOGO_FULL_SIZE_FRAME)
+            if (logoElapsed <= XY_INTRO_LOGO_FULL_SIZE_FRAME)
             {
                 scale = XY_INTRO_MARK_START_SCALE
                     - (XY_INTRO_MARK_START_SCALE - XY_INTRO_MARK_END_SCALE)
-                        * this->timer / XY_INTRO_LOGO_FULL_SIZE_FRAME;
+                        * logoElapsed / XY_INTRO_LOGO_FULL_SIZE_FRAME;
             }
             else
             {
-                scale += Sin((u8)((this->timer - XY_INTRO_LOGO_FULL_SIZE_FRAME) * 2),
+                scale += Sin((u8)((logoElapsed - XY_INTRO_LOGO_FULL_SIZE_FRAME) * 2),
                              XY_INTRO_MARK_BREATHING_AMPLITUDE);
             }
 
             SceneXy_SetMarkTransform(scale);
             BlendPalettes(XY_INTRO_BACKGROUND_PALETTE_MASK, bgFadeCoeff, RGB_BLACK);
-            BlendPalettes(XY_INTRO_MARK_PALETTE_MASK, markFadeCoeff, RGB_BLACK);
+            BlendPalettes(XY_INTRO_MARK_BLUE_PALETTE_MASK, markFadeCoeff, RGB_BLACK);
         }
         else
         {
@@ -1533,17 +1618,17 @@ static void IntroCB_XySequence(struct IntroSequenceData * this)
 
             SceneXy_AnimateMarkToTitle(elapsedTicks);
             BlendPalettes(XY_INTRO_BACKGROUND_PALETTE_MASK, XY_INTRO_BG_FADE_END_COEFF, RGB_BLACK);
-            BlendPalettes(XY_INTRO_MARK_PALETTE_MASK, 0, RGB_BLACK);
+            BlendPalettes(XY_INTRO_MARK_BLUE_PALETTE_MASK, 0, RGB_BLACK);
 
             if (musicClock >= XY_TITLE_MARK_MOVE_END_TICK
                 && !IsDma3ManagerBusyWithBgCopy())
             {
                 BeginNormalPaletteFade(PALETTES_ALL, -1, 0, 16, RGB_WHITE);
-                this->state = 2;
+                this->state = 3;
             }
         }
         break;
-    case 2:
+    case 3:
         if (!gPaletteFade.active)
             SetIntroCB(this, IntroCB_ExitToTitleScreen);
         break;

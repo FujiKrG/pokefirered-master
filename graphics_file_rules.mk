@@ -299,14 +299,26 @@ $(INTROGFXDIR)/scene_2/gengar_close.4bpp: %.4bpp: %.png
 $(INTROGFXDIR)/scene_3/gengar_anim.4bpp: %.4bpp: %.png
 	$(GFX) $< $@ -num_tiles 348 -Wnum_tiles
 
-$(INTROGFXDIR)/xy/background.8bpp: %.8bpp: %.png
-	$(GFX) $< $@ -mwidth 4 -mheight 4
+$(INTROGFXDIR)/xy/background.8bpp: $(INTROGFXDIR)/xy/background_indexed.png tools/convert_intro_xy_background.py
+	python tools/convert_intro_xy_background.py $< $@
 
-$(INTROGFXDIR)/xy/border.4bpp: %.4bpp: %.png
-	$(GFX) $< $@ -mwidth 4 -mheight 4
+$(INTROGFXDIR)/xy/X-plosion_indexed.png: $(INTROGFXDIR)/xy/X-plosion.png tools/convert_intro_xy_explosion.py
+	python tools/convert_intro_xy_explosion.py $< $@
 
-$(INTROGFXDIR)/xy/mark.8bpp: %.8bpp: %.png
-	$(GFX) $< $@ -mwidth 4 -mheight 4
+$(INTROGFXDIR)/xy/X-plosion.4bpp: $(INTROGFXDIR)/xy/X-plosion_indexed.png
+	$(GFX) $< $@
+
+$(INTROGFXDIR)/xy/X-plosion.gbapal: $(INTROGFXDIR)/xy/X-plosion_indexed.png
+	$(GFX) $< $@
+
+$(INTROGFXDIR)/xy/border.4bpp: $(INTROGFXDIR)/xy/border.png tools/convert_intro_xy_border.py
+	python tools/convert_intro_xy_border.py $< $@
+
+$(INTROGFXDIR)/xy/border.bin: $(INTROGFXDIR)/xy/border.png tools/convert_intro_xy_border.py
+	python tools/convert_intro_xy_border.py $< $@
+
+$(INTROGFXDIR)/xy/mark.8bpp: $(INTROGFXDIR)/xy/mark_indexed.png tools/convert_intro_xy_mark.py
+	python tools/convert_intro_xy_mark.py $< $@
 
 $(TITLESCREENGFXDIR)/xy_demake/layers.4bpp: %.4bpp: %.png
 	$(GFX) $< $@ -mwidth 4 -mheight 4

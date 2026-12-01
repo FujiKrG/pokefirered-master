@@ -90,6 +90,7 @@ build/
 *.elf
 *.sym
 *.map
+graphics/intro/xy/X-plosion_indexed.png
 build/
 *.gba
 *.elf
