@@ -2286,25 +2286,34 @@ static void IntroCB_ExitToTitleScreen(struct IntroSequenceData * this)
     case 0:
         if (sXyIntroBgsInitialized)
             SceneXy_AnimateMarkToTitle(XY_TITLE_MARK_MOVE_END_TICK - XY_TITLE_MARK_MOVE_START_TICK);
-        FillPalette(sXyIntroBgsInitialized ? RGB_WHITE : RGB_BLACK, 0, PLTT_SIZE);
+        else
+            FillPalette(RGB_BLACK, 0, PLTT_SIZE);
         this->state++;
         break;
     case 1:
-        if (!FreeTempTileDataBuffersIfPossible())
+        if (sXyIntroBgsInitialized)
         {
-            if (sXyIntroBgsInitialized)
-            {
-                UnsetBgTilemapBuffer(BG_XY_INTRO_BACKGROUND);
-                UnsetBgTilemapBuffer(BG_XY_INTRO_MASK);
-                UnsetBgTilemapBuffer(BG_XY_INTRO_MARK);
-                sXyIntroBgsInitialized = FALSE;
-            }
-            DestroyTask(this->taskId);
-            Free(this);
-            DisableInterrupts(INTR_FLAG_HBLANK);
-            SetHBlankCallback(NULL);
-            SetMainCallback2(CB2_InitTitleScreen);
+            if (gPaletteFade.active || !BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK))
+                break;
         }
+        this->state++;
+        break;
+    case 2:
+        if ((sXyIntroBgsInitialized && gPaletteFade.active)
+         || FreeTempTileDataBuffersIfPossible())
+            break;
+        if (sXyIntroBgsInitialized)
+        {
+            UnsetBgTilemapBuffer(BG_XY_INTRO_BACKGROUND);
+            UnsetBgTilemapBuffer(BG_XY_INTRO_MASK);
+            UnsetBgTilemapBuffer(BG_XY_INTRO_MARK);
+            sXyIntroBgsInitialized = FALSE;
+        }
+        DestroyTask(this->taskId);
+        Free(this);
+        DisableInterrupts(INTR_FLAG_HBLANK);
+        SetHBlankCallback(NULL);
+        SetMainCallback2(CB2_InitTitleScreen);
         break;
     }
 }

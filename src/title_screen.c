@@ -508,6 +508,7 @@ void CB2_InitTitleScreen(void)
             taskId = CreateTask(Task_TitleScreenMain, 4);
             gTasks[taskId].data[0] = TITLESCREENSCENE_RUN;
             sTitleScreenTimerTaskId = CreateTask(Task_TitleScreenTimer, 2);
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
             SetVBlankCallback(VBlankCB);
             SetMainCallback2(CB2_TitleScreenRun);
             m4aSongNumStartOrChange(MUS_XY_TITLE);
