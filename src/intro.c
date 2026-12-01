@@ -100,7 +100,6 @@ enum {
 
 #define XY_INTRO_MASK_TRANSPARENT_TILE 176
 #define XY_INTRO_BORDER_TILE_BASE 178
-#define XY_INTRO_LOGO_FULL_SIZE_FRAME 180
 #define XY_INTRO_MARK_START_SCALE 0x0180
 #define XY_INTRO_MARK_END_SCALE 0x0080
 #define XY_INTRO_MARK_BREATHING_AMPLITUDE 2
@@ -109,11 +108,14 @@ enum {
 #define XY_INTRO_MARK_WHITE_PALETTE_MASK (1 << 9)
 #define XY_INTRO_BACKGROUND_PALETTE_MASK 0x003F
 #define XY_INTRO_MARK_REVEAL_DURATION 60
+#define XY_INTRO_MARK_ZOOM_DURATION 60
 #define XY_INTRO_BACKGROUND_REVEAL_DURATION 30
 #define XY_INTRO_BLACK_HOLD_FRAMES 12
 #define XY_INTRO_BLACK_FADE_DELAY 3
 // MUS_XY_TITLE runs at 75 BPM, so its player clock advances once per frame.
 #define XY_TITLE_MUSIC_TICKS_PER_SECOND 60
+#define XY_INTRO_MARK_ROTATION_DURATION (4 * XY_TITLE_MUSIC_TICKS_PER_SECOND)
+#define XY_INTRO_MARK_TILT_ANGLE (((5 * 256 + 180) / 360) << 8)
 #define XY_INTRO_EXPLOSION_FRAME_COUNT 24
 #define XY_INTRO_EXPLOSION_DURATION (2 * XY_TITLE_MUSIC_TICKS_PER_SECOND)
 #define XY_INTRO_EXPLOSION_FRAME_DURATION (XY_INTRO_EXPLOSION_DURATION / XY_INTRO_EXPLOSION_FRAME_COUNT)
@@ -1406,12 +1408,29 @@ static void IntroCB_GF_RevealLogo(struct IntroSequenceData * this)
     }
 }
 
-static void SceneXy_SetMarkTransform(u16 scale)
+static void SceneXy_SetMarkTransform(u16 scale, u16 rotationAngle)
 {
     sXyIntroMarkCurrentScale = scale;
     SetBgAffine(BG_XY_INTRO_MARK, XY_TITLE_MARK_SOURCE_CENTER_X, XY_TITLE_MARK_SOURCE_CENTER_Y,
                 XY_TITLE_MARK_START_X, XY_TITLE_MARK_START_Y,
-                scale, scale, 0);
+                scale, scale, rotationAngle);
+}
+
+static s16 SceneXy_GetMarkRotation(u32 musicClock)
+{
+    u32 rotationElapsed;
+    u32 t;
+    u32 eased;
+
+    if (musicClock <= XY_INTRO_EXPLOSION_DURATION)
+        return -XY_INTRO_MARK_TILT_ANGLE;
+    rotationElapsed = musicClock - XY_INTRO_EXPLOSION_DURATION;
+    if (rotationElapsed >= XY_INTRO_MARK_ROTATION_DURATION)
+        return 0;
+
+    t = rotationElapsed * 256 / XY_INTRO_MARK_ROTATION_DURATION;
+    eased = t * t * (768 - 2 * t) / (256 * 256);
+    return -(s32)XY_INTRO_MARK_TILT_ANGLE * (256 - eased) / 256;
 }
 
 static u32 GetXyTitleMusicClock(void)
@@ -1559,7 +1578,7 @@ static void IntroCB_XySequence(struct IntroSequenceData * this)
             sXyIntroMarkMoveStarted = FALSE;
             sXyIntroMarkCurrentScale = XY_INTRO_MARK_START_SCALE;
             sXyIntroMarkMoveStartScale = XY_INTRO_MARK_END_SCALE;
-            SceneXy_SetMarkTransform(XY_INTRO_MARK_START_SCALE);
+            SceneXy_SetMarkTransform(XY_INTRO_MARK_START_SCALE, -XY_INTRO_MARK_TILT_ANGLE);
             BlendPalettes(XY_INTRO_MARK_BLUE_PALETTE_MASK, 16, RGB_BLACK);
             SetVBlankCallback(VBlankCB_Intro);
             sXyIntroBgsInitialized = TRUE;
@@ -1573,13 +1592,8 @@ static void IntroCB_XySequence(struct IntroSequenceData * this)
         {
             u32 logoElapsed = musicClock - XY_INTRO_EXPLOSION_DURATION;
             u16 scale = XY_INTRO_MARK_END_SCALE;
-            u8 markFadeCoeff;
+            u8 markFadeCoeff = 16;
             u8 bgFadeCoeff;
-
-            if (logoElapsed < XY_INTRO_MARK_REVEAL_DURATION)
-                markFadeCoeff = 16 - logoElapsed * 16 / XY_INTRO_MARK_REVEAL_DURATION;
-            else
-                markFadeCoeff = 0;
 
             if (logoElapsed < XY_INTRO_BACKGROUND_REVEAL_DURATION)
                 bgFadeCoeff = 16 - logoElapsed
@@ -1588,19 +1602,25 @@ static void IntroCB_XySequence(struct IntroSequenceData * this)
             else
                 bgFadeCoeff = XY_INTRO_BG_FADE_END_COEFF;
 
-            if (logoElapsed <= XY_INTRO_LOGO_FULL_SIZE_FRAME)
+            if (logoElapsed < XY_INTRO_MARK_ZOOM_DURATION)
             {
                 scale = XY_INTRO_MARK_START_SCALE
                     - (XY_INTRO_MARK_START_SCALE - XY_INTRO_MARK_END_SCALE)
-                        * logoElapsed / XY_INTRO_LOGO_FULL_SIZE_FRAME;
+                        * logoElapsed / XY_INTRO_MARK_ZOOM_DURATION;
             }
             else
             {
-                scale += Sin((u8)((logoElapsed - XY_INTRO_LOGO_FULL_SIZE_FRAME) * 2),
-                             XY_INTRO_MARK_BREATHING_AMPLITUDE);
+                u32 revealElapsed = logoElapsed - XY_INTRO_MARK_ZOOM_DURATION;
+
+                if (revealElapsed < XY_INTRO_MARK_REVEAL_DURATION)
+                    markFadeCoeff = 16 - revealElapsed * 16 / XY_INTRO_MARK_REVEAL_DURATION;
+                else
+                    markFadeCoeff = 0;
+
+                scale += Sin((u8)(revealElapsed * 2), XY_INTRO_MARK_BREATHING_AMPLITUDE);
             }
 
-            SceneXy_SetMarkTransform(scale);
+            SceneXy_SetMarkTransform(scale, (u16)SceneXy_GetMarkRotation(musicClock));
             BlendPalettes(XY_INTRO_BACKGROUND_PALETTE_MASK, bgFadeCoeff, RGB_BLACK);
             BlendPalettes(XY_INTRO_MARK_BLUE_PALETTE_MASK, markFadeCoeff, RGB_BLACK);
         }
